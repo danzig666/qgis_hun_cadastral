@@ -1,0 +1,1329 @@
+{
+  "schema": "hccd-crs-catalog/2",
+  "schema_version": 2,
+  "description": "Jelölt vetületek katalógusa a Hungarian Cadastral CRS Detector pluginhoz. A 'verified' mező csak akkor igaz, ha a vetületi és dátumparaméterek hiteles, hivatkozott geodéziai forrásból származnak. Ellenőrizetlen jelölttel a plugin csak kifejezett felhasználói jóváhagyással készít végleges kimenetet, automatikus exporttal soha. A 'local_null_model' típusú bejegyzések nem valódi CRS-ek: nincs definíciójuk, és nem újravetíthetők.",
+  "candidates": [
+    {
+      "id": "stg_budapest",
+      "short_name": "STG",
+      "name_hu": "Budapesti sztereografikus rendszer – katonai változat (+500 km eltolással)",
+      "name_en": "Budapest Stereographic — military variant (500 km false origin)",
+      "category": "hungarian_cadastral",
+      "candidate_type": "projected_crs",
+      "enabled_by_default": true,
+      "priority": 100,
+      "definition_type": "WKT2_2019",
+      "definition": "PROJCRS[\"HD1863 / Budapesti sztereografikus (+500 km)\",BASEGEOGCRS[\"Hungarian Datum 1863 (geographic)\",DATUM[\"Hungarian Datum 1863\",ELLIPSOID[\"Bessel 1841\",6377397.155,299.1528128,LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8901]]],CONVERSION[\"HD1863 / Budapesti sztereografikus (+500 km) vetuleti atszamitas\",METHOD[\"Oblique Stereographic\",ID[\"EPSG\",9809]],PARAMETER[\"Latitude of natural origin\",47.4860105555556,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",19.0520981388889,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",500000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",500000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"(E)\",east,ORDER[1],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]],AXIS[\"(N)\",north,ORDER[2],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]]",
+      "bound_crs_definition": "BOUNDCRS[SOURCECRS[PROJCRS[\"HD1863 / Budapesti sztereografikus (+500 km)\",BASEGEOGCRS[\"Hungarian Datum 1863 (geographic)\",DATUM[\"Hungarian Datum 1863\",ELLIPSOID[\"Bessel 1841\",6377397.155,299.1528128,LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8901]]],CONVERSION[\"HD1863 / Budapesti sztereografikus (+500 km) vetuleti atszamitas\",METHOD[\"Oblique Stereographic\",ID[\"EPSG\",9809]],PARAMETER[\"Latitude of natural origin\",47.4860105555556,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",19.0520981388889,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",500000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",500000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"(E)\",east,ORDER[1],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]],AXIS[\"(N)\",north,ORDER[2],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]]],TARGETCRS[GEOGCRS[\"WGS 84\",DATUM[\"World Geodetic System 1984\",ELLIPSOID[\"WGS 84\",6378137,298.257223563,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],CS[ellipsoidal,2],AXIS[\"latitude\",north,ORDER[1],ANGLEUNIT[\"degree\",0.0174532925199433]],AXIS[\"longitude\",east,ORDER[2],ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4326]]],ABRIDGEDTRANSFORMATION[\"Transformation from unknown to WGS84\",METHOD[\"Position Vector transformation (geog2D domain)\",ID[\"EPSG\",9606]],PARAMETER[\"X-axis translation\",595.75,ID[\"EPSG\",8605]],PARAMETER[\"Y-axis translation\",121.09,ID[\"EPSG\",8606]],PARAMETER[\"Z-axis translation\",515.5,ID[\"EPSG\",8607]],PARAMETER[\"X-axis rotation\",8.227,ID[\"EPSG\",8608]],PARAMETER[\"Y-axis rotation\",-1.5193,ID[\"EPSG\",8609]],PARAMETER[\"Z-axis rotation\",-5.0121,ID[\"EPSG\",8610]],PARAMETER[\"Scale difference\",0.9999973271,ID[\"EPSG\",8611]]]]",
+      "to_eov_operation": null,
+      "verified": true,
+      "transformable_to_eov": true,
+      "area_of_use": {
+        "type": "bbox",
+        "west": 16.11,
+        "south": 45.74,
+        "east": 22.9,
+        "north": 48.58
+      },
+      "geographic_priority": {
+        "preferred_area": {
+          "type": "bbox",
+          "west": 16.11,
+          "south": 45.74,
+          "east": 22.9,
+          "north": 48.58
+        },
+        "exclusive": false,
+        "weight": 1.0,
+        "description": "Az egész történeti Magyarország."
+      },
+      "historical_period": {
+        "original_survey_from": 1856,
+        "original_survey_to": 1908,
+        "continued_use_to": 2000
+      },
+      "typical_map_types": [
+        "cadastral"
+      ],
+      "typical_scales": [
+        "1:2880",
+        "1:1440"
+      ],
+      "typical_period": "kb. 1856–1908 kataszteri felmérés; a szelvények továbbvezetése a 2000-es évekig",
+      "aliases": [
+        "budai sztereografikus",
+        "Bp. sztereo",
+        "budapest stereographic",
+        "budapest_stereo_500k"
+      ],
+      "source_references": [
+        "Timár G. et al.: Parametrization of the Hungarian Stereographic Map Sheets. Adv. Cartogr. GIScience ICA 4:13, 2023. https://ica-adv.copernicus.org/articles/4/13/2023/",
+        "Varga József (BME): Kataszteri vetületek. http://www.agt.bme.hu/staff_h/varga/vetulettan/katvet.html",
+        "Timár G., Molnár G., Márta G. (2003): A budapesti sztereografikus, ill. a régi magyarországi hengervetületek és geodéziai dátumaik paraméterezése a térinformatikai gyakorlat számára. Geodézia és Kartográfia 55(3): 16–21. http://lazarus.elte.hu/puff/Geodezia_es_Kartografia_archiv/FOMI_szerverrol/geodkart/magyar/szaklap/2003/03/4.pdf"
+      ],
+      "parameter_provenance": [
+        "Alappont: Gellérthegy, φ0 = 47°29'09,6380\" — ICA Adv. 4:13 (2023).",
+        "λ0 = 36°42'53,5733\" Ferrótól = 19°03'07,5533\" Greenwichtől (Albrecht: 17°39'46,02\") — ICA Adv. 4:13 (2023).",
+        "Vetület: kettős (Gauss-gömbön át vezetett) sztereografikus, EPSG 9809 / PROJ 'sterea'; k0 = 1.",
+        "x0 = y0 = 500 000 m: a szelvények többségén alkalmazott eltolás — ICA Adv. 4:13 (2023).",
+        "Ellipszoid: Bessel 1841. Dátum: HD1863.",
+        "Dátumátszámítás (+towgs84, position vector): 595.75, 121.09, 515.50, 8.2270, -1.5193, -5.0121, -2.6729; pontosság kb. 2 m, max. 5 m.",
+        "Az eredeti rendszer tengelyei délnyugati tájolásúak voltak (X dél, Y nyugat); ez a bejegyzés ÉK-tájolású, a plugin belső konvenciója szerint — Varga J. (BME).",
+        "Megerősítés: Timár et al. (2003), 19. o., 4. pont — a „katonai sztereografikus rendszer” False Easting = False Northing = 500 000 m, tengelytájolása ÉSZAKKELETI, vetületi középpontja a Gellérthegy Fasching-féle (1909) koordinátáival: Φ = 47° 29' 09,6380\"; Λ_G,1909 = 19° 03' 07,5533\".",
+        "A cikk ehhez a rendszerhez 3 paraméteres Molodensky-készletet ad meg (HD1909 → WGS84: dX=+571 m, dY=-174 m, dZ=+572 m, da=+740 m, df=+1e-5); átlagos hibája 6 m, maximuma 12 m. Ez a bejegyzés a pontosabb, 7 paraméteres készletet használja az ICA Adv. 4:13 (2023) cikkből."
+      ],
+      "warnings": [
+        "A definíció origója EOV-ba visszatranszformálva kb. 130 m-re esik Gellérthegy mai helyzetétől; ez a történeti dátum illesztésének korlátja, a végeredményt nem érinti.",
+        "Az STG NEM azonos a BÖV-vel: a BÖV Budapest önálló városi háromszögelési hálózatán áll.",
+        "A poliédervetületben szerkesztett, utólag a budapesti rendszer hálózatához illesztett szelvényeknél a vetületi eltérésekből ismert hibák léphetnek fel; ilyenkor lokális korrekció (elcsúsztatás) szükséges — Timár et al. (2003), 19. o."
+      ],
+      "notes": "Az elsődleges jelölt 1:2880 méretarányú kataszteri szelvényeknél. A vetületi paraméterek lektorált forrásból származnak, ezért verified = true.",
+      "is_null_model": false
+    },
+    {
+      "id": "stg_budapest_origin",
+      "short_name": "STG₀",
+      "name_hu": "Budapesti sztereografikus rendszer – polgári (kataszteri) változat, Gellérthegy origó",
+      "name_en": "Budapest Stereographic — civil (cadastral) variant, origin at Gellérthegy",
+      "category": "hungarian_cadastral",
+      "candidate_type": "projected_crs",
+      "enabled_by_default": true,
+      "priority": 95,
+      "definition_type": "WKT2_2019",
+      "definition": "PROJCRS[\"HD1863 / Budapesti sztereografikus (polgari, Gellerthegy origo)\",BASEGEOGCRS[\"Hungarian Datum 1863 (geographic)\",DATUM[\"Hungarian Datum 1863\",ELLIPSOID[\"Bessel 1841\",6377397.155,299.1528128,LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8901]]],CONVERSION[\"HD1863 / Budapesti sztereografikus (polgari) vetuleti atszamitas\",METHOD[\"Oblique Stereographic\",ID[\"EPSG\",9809]],PARAMETER[\"Latitude of natural origin\",47.4860105555556,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",19.0491511388889,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"(E)\",east,ORDER[1],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]],AXIS[\"(N)\",north,ORDER[2],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]]",
+      "bound_crs_definition": "BOUNDCRS[SOURCECRS[PROJCRS[\"HD1863 / Budapesti sztereografikus (polgari, Gellerthegy origo)\",BASEGEOGCRS[\"Hungarian Datum 1863 (geographic)\",DATUM[\"Hungarian Datum 1863\",ELLIPSOID[\"Bessel 1841\",6377397.155,299.1528128,LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8901]]],CONVERSION[\"HD1863 / Budapesti sztereografikus (polgari) vetuleti atszamitas\",METHOD[\"Oblique Stereographic\",ID[\"EPSG\",9809]],PARAMETER[\"Latitude of natural origin\",47.4860105555556,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",19.0491511388889,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"(E)\",east,ORDER[1],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]],AXIS[\"(N)\",north,ORDER[2],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]]],TARGETCRS[GEOGCRS[\"WGS 84\",DATUM[\"World Geodetic System 1984\",ELLIPSOID[\"WGS 84\",6378137,298.257223563,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],CS[ellipsoidal,2],AXIS[\"latitude\",north,ORDER[1],ANGLEUNIT[\"degree\",0.0174532925199433]],AXIS[\"longitude\",east,ORDER[2],ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4326]]],ABRIDGEDTRANSFORMATION[\"Transformation from unknown to WGS84\",METHOD[\"Position Vector transformation (geog2D domain)\",ID[\"EPSG\",9606]],PARAMETER[\"X-axis translation\",595.75,ID[\"EPSG\",8605]],PARAMETER[\"Y-axis translation\",121.09,ID[\"EPSG\",8606]],PARAMETER[\"Z-axis translation\",515.4,ID[\"EPSG\",8607]],PARAMETER[\"X-axis rotation\",8.226,ID[\"EPSG\",8608]],PARAMETER[\"Y-axis rotation\",-1.5193,ID[\"EPSG\",8609]],PARAMETER[\"Z-axis rotation\",5.541,ID[\"EPSG\",8610]],PARAMETER[\"Scale difference\",0.999992629,ID[\"EPSG\",8611]]]]",
+      "to_eov_operation": null,
+      "verified": true,
+      "transformable_to_eov": true,
+      "area_of_use": {
+        "type": "bbox",
+        "west": 16.11,
+        "south": 45.74,
+        "east": 22.9,
+        "north": 48.58
+      },
+      "geographic_priority": {
+        "preferred_area": {
+          "type": "bbox",
+          "west": 16.11,
+          "south": 45.74,
+          "east": 22.9,
+          "north": 48.58
+        },
+        "exclusive": false,
+        "weight": 1.0,
+        "description": ""
+      },
+      "historical_period": {
+        "original_survey_from": 1856,
+        "original_survey_to": 1908,
+        "continued_use_to": 2000
+      },
+      "typical_map_types": [
+        "cadastral"
+      ],
+      "typical_scales": [
+        "1:2880",
+        "1:1440"
+      ],
+      "typical_period": "kb. 1856–1908",
+      "aliases": [
+        "budapest_stereo_origin",
+        "polgári sztereografikus",
+        "civil stereographic"
+      ],
+      "source_references": [
+        "Timár G., Molnár G., Márta G. (2003): A budapesti sztereografikus, ill. a régi magyarországi hengervetületek és geodéziai dátumaik paraméterezése a térinformatikai gyakorlat számára. Geodézia és Kartográfia 55(3): 16–21. http://lazarus.elte.hu/puff/Geodezia_es_Kartografia_archiv/FOMI_szerverrol/geodkart/magyar/szaklap/2003/03/4.pdf",
+        "Timár G. et al.: Parametrization of the Hungarian Stereographic Map Sheets. Adv. Cartogr. GIScience ICA 4:13, 2023. https://ica-adv.copernicus.org/articles/4/13/2023/"
+      ],
+      "parameter_provenance": [
+        "Vetület típusa: kettős (Gauss-gömbön át vezetett) ferde sztereografikus („Three-Step Stereographic” / „Oblique Stereographic”), PROJ 'sterea', EPSG-metódus 9809 — Timár et al. (2003), 18. o.",
+        "Vetületi középpont: Φ = 47° 29' 09,6380\"; Λ_G = 19° 02' 56,9441\" Greenwichtől.",
+        "Méretarány-tényező: 1; a vetületi középpont vetületi koordinátái: (0; 0).",
+        "Ellipszoid: Bessel 1841. Dátum: HD1863.",
+        "Dátumátszámítás (1. táblázat 4. sor, HD1863 → WGS84): dX=595,75 dY=121,09 dZ=515,40 m; forgatások (coordinate frame) ex=-8,226\" ey=+1,5193\" ez=-5,541\"; k=-7,371 ppm. „Position vector” konvencióra átváltva: 8.226, -1.5193, 5.541.",
+        "Közvetlenül HD72-be (1. táblázat 1. sor): dX=543,07 dY=192,28 dZ=529,37 m; ex=-8,538\" ey=+1,413\" ez=-5,914\"; k=-8,390 ppm. A plugin a WGS84-en keresztül vezető utat használja; aki a pontosabb közvetlen utat akarja, ezt a sort állítsa be.",
+        "Tengelytájolás: délnyugati (X dél, Y nyugat) — a bejegyzés kelet–észak tájolású, a különbséget a plugin illesztése elnyeli."
+      ],
+      "warnings": [
+        "A Helmert-illesztés az eltolást elnyeli, ezért ez és a +500 km-es (katonai) változat statisztikailag közel egyenértékű; a választás forráskritikai kérdés.",
+        "A polgári és a katonai sztereografikus rendszer vetületi középpontjának HOSSZÚSÁGA eltér (19° 02' 56,9441\" vs. 19° 03' 07,5533\"), és külön dátumparaméter-készlethez tartozik. A két készletet ne keverje."
+      ],
+      "notes": "A kataszteri szelvények polgári változata. A vetületi és dátumparaméterek lektorált szakcikkből származnak (Timár et al. 2003, 18. o. és 1. táblázat).",
+      "is_null_model": false
+    },
+    {
+      "id": "her",
+      "short_name": "HÉR",
+      "name_hu": "Hengervetületi északi rendszer",
+      "name_en": "Hungarian Northern Cylindrical System",
+      "category": "hungarian_cadastral",
+      "candidate_type": "projected_crs",
+      "enabled_by_default": true,
+      "priority": 90,
+      "definition_type": "WKT2_2019",
+      "definition": "PROJCRS[\"HD1909 / Hengervetuleti eszaki rendszer (HER)\",BASEGEOGCRS[\"Hungarian Datum 1909 (Fasching) (geographic)\",DATUM[\"Hungarian Datum 1909 (Fasching)\",ELLIPSOID[\"Bessel 1841\",6377397.155,299.1528128,LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8901]]],CONVERSION[\"HD1909 / Hengervetuleti eszaki rendszer (HER) vetuleti atszamitas\",METHOD[\"Hotine Oblique Mercator (variant B)\",ID[\"EPSG\",9815]],PARAMETER[\"Latitude of projection centre\",48.7156438583333,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8811]],PARAMETER[\"Longitude of projection centre\",19.0491511388889,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8812]],PARAMETER[\"Azimuth of initial line\",90,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8813]],PARAMETER[\"Angle from Rectified to Skew Grid\",90,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8814]],PARAMETER[\"Scale factor on initial line\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8815]],PARAMETER[\"Easting at projection centre\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8816]],PARAMETER[\"Northing at projection centre\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8817]]],CS[Cartesian,2],AXIS[\"(E)\",east,ORDER[1],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]],AXIS[\"(N)\",north,ORDER[2],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]]",
+      "bound_crs_definition": "BOUNDCRS[SOURCECRS[PROJCRS[\"HD1909 / Hengervetuleti eszaki rendszer (HER)\",BASEGEOGCRS[\"Hungarian Datum 1909 (Fasching) (geographic)\",DATUM[\"Hungarian Datum 1909 (Fasching)\",ELLIPSOID[\"Bessel 1841\",6377397.155,299.1528128,LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8901]]],CONVERSION[\"HD1909 / Hengervetuleti eszaki rendszer (HER) vetuleti atszamitas\",METHOD[\"Hotine Oblique Mercator (variant B)\",ID[\"EPSG\",9815]],PARAMETER[\"Latitude of projection centre\",48.7156438583333,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8811]],PARAMETER[\"Longitude of projection centre\",19.0491511388889,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8812]],PARAMETER[\"Azimuth of initial line\",90,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8813]],PARAMETER[\"Angle from Rectified to Skew Grid\",90,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8814]],PARAMETER[\"Scale factor on initial line\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8815]],PARAMETER[\"Easting at projection centre\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8816]],PARAMETER[\"Northing at projection centre\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8817]]],CS[Cartesian,2],AXIS[\"(E)\",east,ORDER[1],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]],AXIS[\"(N)\",north,ORDER[2],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]]],TARGETCRS[GEOGCRS[\"WGS 84\",DATUM[\"World Geodetic System 1984\",ELLIPSOID[\"WGS 84\",6378137,298.257223563,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],CS[ellipsoidal,2],AXIS[\"latitude\",north,ORDER[1],ANGLEUNIT[\"degree\",0.0174532925199433]],AXIS[\"longitude\",east,ORDER[2],ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4326]]],ABRIDGEDTRANSFORMATION[\"Transformation from unknown to WGS84\",METHOD[\"Position Vector transformation (geog2D domain)\",ID[\"EPSG\",9606]],PARAMETER[\"X-axis translation\",595.48,ID[\"EPSG\",8605]],PARAMETER[\"Y-axis translation\",121.69,ID[\"EPSG\",8606]],PARAMETER[\"Z-axis translation\",515.35,ID[\"EPSG\",8607]],PARAMETER[\"X-axis rotation\",4.115,ID[\"EPSG\",8608]],PARAMETER[\"Y-axis rotation\",-2.9383,ID[\"EPSG\",8609]],PARAMETER[\"Z-axis rotation\",0.853,ID[\"EPSG\",8610]],PARAMETER[\"Scale difference\",0.999996592,ID[\"EPSG\",8611]]]]",
+      "to_eov_operation": null,
+      "verified": true,
+      "transformable_to_eov": true,
+      "area_of_use": {
+        "type": "bbox",
+        "west": 16.11,
+        "south": 45.74,
+        "east": 22.9,
+        "north": 48.58
+      },
+      "geographic_priority": {
+        "preferred_area": {
+          "type": "bbox",
+          "west": 16.11,
+          "south": 47.9167,
+          "east": 22.9,
+          "north": 48.58
+        },
+        "exclusive": false,
+        "weight": 1.0,
+        "description": "A dokumentált használati zóna: 47°55' földrajzi szélességtől északra. Ez csak előzetes prioritás; a többi hengervetület nincs kizárva."
+      },
+      "historical_period": {
+        "original_survey_from": 1908,
+        "original_survey_to": 1959,
+        "continued_use_to": 1990
+      },
+      "typical_map_types": [
+        "cadastral",
+        "topographic"
+      ],
+      "typical_scales": [
+        "1:2880",
+        "1:1440",
+        "1:25000"
+      ],
+      "typical_period": "1908–1959 közötti kataszteri és topográfiai felmérés; a szelvények továbbvezetése az 1990-es évekig",
+      "aliases": [
+        "HÉR",
+        "her_1908"
+      ],
+      "source_references": [
+        "Timár G., Molnár G., Márta G. (2003): A budapesti sztereografikus, ill. a régi magyarországi hengervetületek és geodéziai dátumaik paraméterezése a térinformatikai gyakorlat számára. Geodézia és Kartográfia 55(3): 16–21. http://lazarus.elte.hu/puff/Geodezia_es_Kartografia_archiv/FOMI_szerverrol/geodkart/magyar/szaklap/2003/03/4.pdf",
+        "Győrffy János (ELTE) MSc vetülettani jegyzet, „Valódi hengervetületek”: http://mercator.elte.hu/~gyorffy/jegyzete/MScVettan/valheng/JEGYZ_VH5.htm",
+        "Bodó T.: Geodézia gyakorlat I. (zónahatárok, tengelytájolás)."
+      ],
+      "parameter_provenance": [
+        "Vetületi típus: ferdetengelyű, érintő, szögtartó hengervetület; a cikk „Hotine Oblique Mercator / Laborde / Rectified Skew Orthomorphic” néven hivatkozza. PROJ-megfelelője: 'somerc' (EPSG-metódus 9815, azimut 90°, rektifikálási szög 90°).",
+        "Vetületi középpont szélessége (ellipszoidi): 48° 42' 56,31789\" — Timár et al. (2003), 18. o.",
+        "Vetületi középpont hosszúsága: 19° 02' 56,9441\" Greenwichtől — Timár et al. (2003), 18–19. o. A cikk kimondja, hogy a Ferro–Greenwich különbségre nincs egységes definíció, ezért ezt az értéket önkényesen, de a dátumparaméterekkel EGYÜTT, 66 alappontra illesztve rögzítették; a két érték csak együtt használható.",
+        "Méretarány-tényező: 1; a vetületi középpont vetületi koordinátái: (0; 0) — Timár et al. (2003), 18. o.",
+        "Ellipszoid: Bessel 1841. Dátum: HD1909 (Fasching-féle elforgatott dátum).",
+        "Dátumátszámítás (1. táblázat 5. sor, HD1909 → WGS84): dX=595,48 dY=121,69 dZ=515,35 m; forgatások (coordinate frame) ex=-4,115\" ey=+2,9383\" ez=-0,853\"; k=-3,408 ppm. A +towgs84 / EPSG:9606 „position vector” konvencióhoz a forgatási tagok előjelét megfordítottuk: 4.115, -2.9383, 0.853.",
+        "Független numerikus ellenőrzés: a cikk Erdas/Hotine-parametrizációhoz megadott False Easting értéke (-10021876.015 m) milliméterre megegyezik a -R·π/2 értékkel, ahol R = a·√(1-e²)/(1-e²·sin²φ₀) a vetületi középpont szélességén. Ez igazolja a 90°-os azimutot és a 'somerc' konstrukciót.",
+        "Az eredeti rendszer tengelyei délnyugati tájolásúak (X dél, Y nyugat felé pozitív) — Timár et al. (2003), 18. o. Ez a bejegyzés a GIS-ben szokásos kelet–észak tengelyirányt használja; a különbség 180°-os elforgatás, amelyet a plugin illesztése elnyel. Archív koordinátajegyzék beolvasásakor az előjeleket kézzel kell megfordítani."
+      ],
+      "warnings": [
+        "A vetületi középpont szélessége és a normálparalel a valóságban nem esik egybe; a GIS-szoftverek ezt azonosnak tételezik fel. A cikk szerint az ebből eredő hiba a földrajzi ↔ vetületi oda-vissza számításban legfeljebb 2,5 cm (HÉR), 1,7 cm (SZT), ill. fél cm (HKR, HDR).",
+        "A dátumparaméterek és a vetületi középpont hosszúsága EGYÜTT érvényesek; külön-külön, más forrásból vett értékkel keverve több száz méteres hibát okoznak.",
+        "Dokumentált használati zóna: 47°55' földrajzi szélességtől északra. Ez csak előzetes prioritás, nem kizárás."
+      ],
+      "notes": "A vetületi és dátumparaméterek lektorált szakcikkből származnak, ezért verified = true, és a bejegyzésből valódi történeti CRS → EOV transzformáció készíthető.",
+      "is_null_model": false
+    },
+    {
+      "id": "hkr",
+      "short_name": "HKR",
+      "name_hu": "Hengervetületi középső rendszer",
+      "name_en": "Hungarian Central Cylindrical System",
+      "category": "hungarian_cadastral",
+      "candidate_type": "projected_crs",
+      "enabled_by_default": true,
+      "priority": 92,
+      "definition_type": "WKT2_2019",
+      "definition": "PROJCRS[\"HD1909 / Hengervetuleti kozepso rendszer (HKR)\",BASEGEOGCRS[\"Hungarian Datum 1909 (Fasching) (geographic)\",DATUM[\"Hungarian Datum 1909 (Fasching)\",ELLIPSOID[\"Bessel 1841\",6377397.155,299.1528128,LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8901]]],CONVERSION[\"HD1909 / Hengervetuleti kozepso rendszer (HKR) vetuleti atszamitas\",METHOD[\"Hotine Oblique Mercator (variant B)\",ID[\"EPSG\",9815]],PARAMETER[\"Latitude of projection centre\",47.1463129388889,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8811]],PARAMETER[\"Longitude of projection centre\",19.0491511388889,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8812]],PARAMETER[\"Azimuth of initial line\",90,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8813]],PARAMETER[\"Angle from Rectified to Skew Grid\",90,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8814]],PARAMETER[\"Scale factor on initial line\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8815]],PARAMETER[\"Easting at projection centre\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8816]],PARAMETER[\"Northing at projection centre\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8817]]],CS[Cartesian,2],AXIS[\"(E)\",east,ORDER[1],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]],AXIS[\"(N)\",north,ORDER[2],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]]",
+      "bound_crs_definition": "BOUNDCRS[SOURCECRS[PROJCRS[\"HD1909 / Hengervetuleti kozepso rendszer (HKR)\",BASEGEOGCRS[\"Hungarian Datum 1909 (Fasching) (geographic)\",DATUM[\"Hungarian Datum 1909 (Fasching)\",ELLIPSOID[\"Bessel 1841\",6377397.155,299.1528128,LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8901]]],CONVERSION[\"HD1909 / Hengervetuleti kozepso rendszer (HKR) vetuleti atszamitas\",METHOD[\"Hotine Oblique Mercator (variant B)\",ID[\"EPSG\",9815]],PARAMETER[\"Latitude of projection centre\",47.1463129388889,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8811]],PARAMETER[\"Longitude of projection centre\",19.0491511388889,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8812]],PARAMETER[\"Azimuth of initial line\",90,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8813]],PARAMETER[\"Angle from Rectified to Skew Grid\",90,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8814]],PARAMETER[\"Scale factor on initial line\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8815]],PARAMETER[\"Easting at projection centre\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8816]],PARAMETER[\"Northing at projection centre\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8817]]],CS[Cartesian,2],AXIS[\"(E)\",east,ORDER[1],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]],AXIS[\"(N)\",north,ORDER[2],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]]],TARGETCRS[GEOGCRS[\"WGS 84\",DATUM[\"World Geodetic System 1984\",ELLIPSOID[\"WGS 84\",6378137,298.257223563,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],CS[ellipsoidal,2],AXIS[\"latitude\",north,ORDER[1],ANGLEUNIT[\"degree\",0.0174532925199433]],AXIS[\"longitude\",east,ORDER[2],ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4326]]],ABRIDGEDTRANSFORMATION[\"Transformation from unknown to WGS84\",METHOD[\"Position Vector transformation (geog2D domain)\",ID[\"EPSG\",9606]],PARAMETER[\"X-axis translation\",595.48,ID[\"EPSG\",8605]],PARAMETER[\"Y-axis translation\",121.69,ID[\"EPSG\",8606]],PARAMETER[\"Z-axis translation\",515.35,ID[\"EPSG\",8607]],PARAMETER[\"X-axis rotation\",4.115,ID[\"EPSG\",8608]],PARAMETER[\"Y-axis rotation\",-2.9383,ID[\"EPSG\",8609]],PARAMETER[\"Z-axis rotation\",0.853,ID[\"EPSG\",8610]],PARAMETER[\"Scale difference\",0.999996592,ID[\"EPSG\",8611]]]]",
+      "to_eov_operation": null,
+      "verified": true,
+      "transformable_to_eov": true,
+      "area_of_use": {
+        "type": "bbox",
+        "west": 16.11,
+        "south": 45.74,
+        "east": 22.9,
+        "north": 48.58
+      },
+      "geographic_priority": {
+        "preferred_area": {
+          "type": "bbox",
+          "west": 16.11,
+          "south": 46.3667,
+          "east": 22.9,
+          "north": 47.9167
+        },
+        "exclusive": false,
+        "weight": 1.0,
+        "description": "A dokumentált használati zóna: 46°22' és 47°55' között. Ez csak előzetes prioritás; a többi hengervetület nincs kizárva."
+      },
+      "historical_period": {
+        "original_survey_from": 1908,
+        "original_survey_to": 1959,
+        "continued_use_to": 1990
+      },
+      "typical_map_types": [
+        "cadastral",
+        "topographic"
+      ],
+      "typical_scales": [
+        "1:2880",
+        "1:1440",
+        "1:25000"
+      ],
+      "typical_period": "1908–1959 közötti kataszteri és topográfiai felmérés; a szelvények továbbvezetése az 1990-es évekig",
+      "aliases": [
+        "HKR",
+        "hkr_1908"
+      ],
+      "source_references": [
+        "Timár G., Molnár G., Márta G. (2003): A budapesti sztereografikus, ill. a régi magyarországi hengervetületek és geodéziai dátumaik paraméterezése a térinformatikai gyakorlat számára. Geodézia és Kartográfia 55(3): 16–21. http://lazarus.elte.hu/puff/Geodezia_es_Kartografia_archiv/FOMI_szerverrol/geodkart/magyar/szaklap/2003/03/4.pdf",
+        "Győrffy János (ELTE) MSc vetülettani jegyzet, „Valódi hengervetületek”: http://mercator.elte.hu/~gyorffy/jegyzete/MScVettan/valheng/JEGYZ_VH5.htm",
+        "Bodó T.: Geodézia gyakorlat I. (zónahatárok, tengelytájolás)."
+      ],
+      "parameter_provenance": [
+        "Vetületi típus: ferdetengelyű, érintő, szögtartó hengervetület; a cikk „Hotine Oblique Mercator / Laborde / Rectified Skew Orthomorphic” néven hivatkozza. PROJ-megfelelője: 'somerc' (EPSG-metódus 9815, azimut 90°, rektifikálási szög 90°).",
+        "Vetületi középpont szélessége (ellipszoidi): 47° 08' 46,72658\" — Timár et al. (2003), 18. o.",
+        "Vetületi középpont hosszúsága: 19° 02' 56,9441\" Greenwichtől — Timár et al. (2003), 18–19. o. A cikk kimondja, hogy a Ferro–Greenwich különbségre nincs egységes definíció, ezért ezt az értéket önkényesen, de a dátumparaméterekkel EGYÜTT, 66 alappontra illesztve rögzítették; a két érték csak együtt használható.",
+        "Méretarány-tényező: 1; a vetületi középpont vetületi koordinátái: (0; 0) — Timár et al. (2003), 18. o.",
+        "Ellipszoid: Bessel 1841. Dátum: HD1909 (Fasching-féle elforgatott dátum).",
+        "Dátumátszámítás (1. táblázat 5. sor, HD1909 → WGS84): dX=595,48 dY=121,69 dZ=515,35 m; forgatások (coordinate frame) ex=-4,115\" ey=+2,9383\" ez=-0,853\"; k=-3,408 ppm. A +towgs84 / EPSG:9606 „position vector” konvencióhoz a forgatási tagok előjelét megfordítottuk: 4.115, -2.9383, 0.853.",
+        "Független numerikus ellenőrzés: a cikk Erdas/Hotine-parametrizációhoz megadott False Easting értéke (-10020047.154 m) milliméterre megegyezik a -R·π/2 értékkel, ahol R = a·√(1-e²)/(1-e²·sin²φ₀) a vetületi középpont szélességén. Ez igazolja a 90°-os azimutot és a 'somerc' konstrukciót.",
+        "Az eredeti rendszer tengelyei délnyugati tájolásúak (X dél, Y nyugat felé pozitív) — Timár et al. (2003), 18. o. Ez a bejegyzés a GIS-ben szokásos kelet–észak tengelyirányt használja; a különbség 180°-os elforgatás, amelyet a plugin illesztése elnyel. Archív koordinátajegyzék beolvasásakor az előjeleket kézzel kell megfordítani."
+      ],
+      "warnings": [
+        "A vetületi középpont szélessége és a normálparalel a valóságban nem esik egybe; a GIS-szoftverek ezt azonosnak tételezik fel. A cikk szerint az ebből eredő hiba a földrajzi ↔ vetületi oda-vissza számításban legfeljebb 2,5 cm (HÉR), 1,7 cm (SZT), ill. fél cm (HKR, HDR).",
+        "A dátumparaméterek és a vetületi középpont hosszúsága EGYÜTT érvényesek; külön-külön, más forrásból vett értékkel keverve több száz méteres hibát okoznak.",
+        "Dokumentált használati zóna: 46°22' és 47°55' között. Ez csak előzetes prioritás, nem kizárás."
+      ],
+      "notes": "A vetületi és dátumparaméterek lektorált szakcikkből származnak, ezért verified = true, és a bejegyzésből valódi történeti CRS → EOV transzformáció készíthető.",
+      "is_null_model": false
+    },
+    {
+      "id": "hdr",
+      "short_name": "HDR",
+      "name_hu": "Hengervetületi déli rendszer",
+      "name_en": "Hungarian Southern Cylindrical System",
+      "category": "hungarian_cadastral",
+      "candidate_type": "projected_crs",
+      "enabled_by_default": true,
+      "priority": 90,
+      "definition_type": "WKT2_2019",
+      "definition": "PROJCRS[\"HD1909 / Hengervetuleti deli rendszer (HDR)\",BASEGEOGCRS[\"Hungarian Datum 1909 (Fasching) (geographic)\",DATUM[\"Hungarian Datum 1909 (Fasching)\",ELLIPSOID[\"Bessel 1841\",6377397.155,299.1528128,LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8901]]],CONVERSION[\"HD1909 / Hengervetuleti deli rendszer (HDR) vetuleti atszamitas\",METHOD[\"Hotine Oblique Mercator (variant B)\",ID[\"EPSG\",9815]],PARAMETER[\"Latitude of projection centre\",45.5768296722222,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8811]],PARAMETER[\"Longitude of projection centre\",19.0491511388889,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8812]],PARAMETER[\"Azimuth of initial line\",90,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8813]],PARAMETER[\"Angle from Rectified to Skew Grid\",90,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8814]],PARAMETER[\"Scale factor on initial line\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8815]],PARAMETER[\"Easting at projection centre\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8816]],PARAMETER[\"Northing at projection centre\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8817]]],CS[Cartesian,2],AXIS[\"(E)\",east,ORDER[1],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]],AXIS[\"(N)\",north,ORDER[2],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]]",
+      "bound_crs_definition": "BOUNDCRS[SOURCECRS[PROJCRS[\"HD1909 / Hengervetuleti deli rendszer (HDR)\",BASEGEOGCRS[\"Hungarian Datum 1909 (Fasching) (geographic)\",DATUM[\"Hungarian Datum 1909 (Fasching)\",ELLIPSOID[\"Bessel 1841\",6377397.155,299.1528128,LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8901]]],CONVERSION[\"HD1909 / Hengervetuleti deli rendszer (HDR) vetuleti atszamitas\",METHOD[\"Hotine Oblique Mercator (variant B)\",ID[\"EPSG\",9815]],PARAMETER[\"Latitude of projection centre\",45.5768296722222,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8811]],PARAMETER[\"Longitude of projection centre\",19.0491511388889,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8812]],PARAMETER[\"Azimuth of initial line\",90,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8813]],PARAMETER[\"Angle from Rectified to Skew Grid\",90,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8814]],PARAMETER[\"Scale factor on initial line\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8815]],PARAMETER[\"Easting at projection centre\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8816]],PARAMETER[\"Northing at projection centre\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8817]]],CS[Cartesian,2],AXIS[\"(E)\",east,ORDER[1],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]],AXIS[\"(N)\",north,ORDER[2],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]]],TARGETCRS[GEOGCRS[\"WGS 84\",DATUM[\"World Geodetic System 1984\",ELLIPSOID[\"WGS 84\",6378137,298.257223563,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],CS[ellipsoidal,2],AXIS[\"latitude\",north,ORDER[1],ANGLEUNIT[\"degree\",0.0174532925199433]],AXIS[\"longitude\",east,ORDER[2],ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4326]]],ABRIDGEDTRANSFORMATION[\"Transformation from unknown to WGS84\",METHOD[\"Position Vector transformation (geog2D domain)\",ID[\"EPSG\",9606]],PARAMETER[\"X-axis translation\",595.48,ID[\"EPSG\",8605]],PARAMETER[\"Y-axis translation\",121.69,ID[\"EPSG\",8606]],PARAMETER[\"Z-axis translation\",515.35,ID[\"EPSG\",8607]],PARAMETER[\"X-axis rotation\",4.115,ID[\"EPSG\",8608]],PARAMETER[\"Y-axis rotation\",-2.9383,ID[\"EPSG\",8609]],PARAMETER[\"Z-axis rotation\",0.853,ID[\"EPSG\",8610]],PARAMETER[\"Scale difference\",0.999996592,ID[\"EPSG\",8611]]]]",
+      "to_eov_operation": null,
+      "verified": true,
+      "transformable_to_eov": true,
+      "area_of_use": {
+        "type": "bbox",
+        "west": 16.11,
+        "south": 45.74,
+        "east": 22.9,
+        "north": 48.58
+      },
+      "geographic_priority": {
+        "preferred_area": {
+          "type": "bbox",
+          "west": 16.11,
+          "south": 45.74,
+          "east": 22.9,
+          "north": 46.3667
+        },
+        "exclusive": false,
+        "weight": 1.0,
+        "description": "A dokumentált használati zóna: 46°22' földrajzi szélességtől délre. Ez csak előzetes prioritás; a többi hengervetület nincs kizárva."
+      },
+      "historical_period": {
+        "original_survey_from": 1908,
+        "original_survey_to": 1959,
+        "continued_use_to": 1990
+      },
+      "typical_map_types": [
+        "cadastral",
+        "topographic"
+      ],
+      "typical_scales": [
+        "1:2880",
+        "1:1440",
+        "1:25000"
+      ],
+      "typical_period": "1908–1959 közötti kataszteri és topográfiai felmérés; a szelvények továbbvezetése az 1990-es évekig",
+      "aliases": [
+        "HDR",
+        "hdr_1908"
+      ],
+      "source_references": [
+        "Timár G., Molnár G., Márta G. (2003): A budapesti sztereografikus, ill. a régi magyarországi hengervetületek és geodéziai dátumaik paraméterezése a térinformatikai gyakorlat számára. Geodézia és Kartográfia 55(3): 16–21. http://lazarus.elte.hu/puff/Geodezia_es_Kartografia_archiv/FOMI_szerverrol/geodkart/magyar/szaklap/2003/03/4.pdf",
+        "Győrffy János (ELTE) MSc vetülettani jegyzet, „Valódi hengervetületek”: http://mercator.elte.hu/~gyorffy/jegyzete/MScVettan/valheng/JEGYZ_VH5.htm",
+        "Bodó T.: Geodézia gyakorlat I. (zónahatárok, tengelytájolás)."
+      ],
+      "parameter_provenance": [
+        "Vetületi típus: ferdetengelyű, érintő, szögtartó hengervetület; a cikk „Hotine Oblique Mercator / Laborde / Rectified Skew Orthomorphic” néven hivatkozza. PROJ-megfelelője: 'somerc' (EPSG-metódus 9815, azimut 90°, rektifikálási szög 90°).",
+        "Vetületi középpont szélessége (ellipszoidi): 45° 34' 36,58682\" — Timár et al. (2003), 18. o.",
+        "Vetületi középpont hosszúsága: 19° 02' 56,9441\" Greenwichtől — Timár et al. (2003), 18–19. o. A cikk kimondja, hogy a Ferro–Greenwich különbségre nincs egységes definíció, ezért ezt az értéket önkényesen, de a dátumparaméterekkel EGYÜTT, 66 alappontra illesztve rögzítették; a két érték csak együtt használható.",
+        "Méretarány-tényező: 1; a vetületi középpont vetületi koordinátái: (0; 0) — Timár et al. (2003), 18. o.",
+        "Ellipszoid: Bessel 1841. Dátum: HD1909 (Fasching-féle elforgatott dátum).",
+        "Dátumátszámítás (1. táblázat 5. sor, HD1909 → WGS84): dX=595,48 dY=121,69 dZ=515,35 m; forgatások (coordinate frame) ex=-4,115\" ey=+2,9383\" ez=-0,853\"; k=-3,408 ppm. A +towgs84 / EPSG:9606 „position vector” konvencióhoz a forgatási tagok előjelét megfordítottuk: 4.115, -2.9383, 0.853.",
+        "Független numerikus ellenőrzés: a cikk Erdas/Hotine-parametrizációhoz megadott False Easting értéke (-10018211.249 m) milliméterre megegyezik a -R·π/2 értékkel, ahol R = a·√(1-e²)/(1-e²·sin²φ₀) a vetületi középpont szélességén. Ez igazolja a 90°-os azimutot és a 'somerc' konstrukciót.",
+        "Az eredeti rendszer tengelyei délnyugati tájolásúak (X dél, Y nyugat felé pozitív) — Timár et al. (2003), 18. o. Ez a bejegyzés a GIS-ben szokásos kelet–észak tengelyirányt használja; a különbség 180°-os elforgatás, amelyet a plugin illesztése elnyel. Archív koordinátajegyzék beolvasásakor az előjeleket kézzel kell megfordítani."
+      ],
+      "warnings": [
+        "A vetületi középpont szélessége és a normálparalel a valóságban nem esik egybe; a GIS-szoftverek ezt azonosnak tételezik fel. A cikk szerint az ebből eredő hiba a földrajzi ↔ vetületi oda-vissza számításban legfeljebb 2,5 cm (HÉR), 1,7 cm (SZT), ill. fél cm (HKR, HDR).",
+        "A dátumparaméterek és a vetületi középpont hosszúsága EGYÜTT érvényesek; külön-külön, más forrásból vett értékkel keverve több száz méteres hibát okoznak.",
+        "Dokumentált használati zóna: 46°22' földrajzi szélességtől délre. Ez csak előzetes prioritás, nem kizárás."
+      ],
+      "notes": "A vetületi és dátumparaméterek lektorált szakcikkből származnak, ezért verified = true, és a bejegyzésből valódi történeti CRS → EOV transzformáció készíthető.",
+      "is_null_model": false
+    },
+    {
+      "id": "bov_budapest",
+      "short_name": "BÖV",
+      "name_hu": "Budapesti Önálló Vetületi rendszer",
+      "name_en": "Budapest Independent (municipal) Projection System",
+      "category": "budapest_local",
+      "candidate_type": "projected_crs",
+      "enabled_by_default": false,
+      "priority": 85,
+      "definition_type": "WKT2_2019",
+      "definition": "PROJCRS[\"BOV / Budapesti Onallo Vetuleti rendszer (levezetett)\",BASEGEOGCRS[\"Budapest varosi haromszogelesi halozat (1930-as evek) (geographic)\",DATUM[\"Budapest varosi haromszogelesi halozat (1930-as evek)\",ELLIPSOID[\"Bessel 1841\",6377397.155,299.1528128,LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8901]]],CONVERSION[\"BOV / Budapesti Onallo Vetuleti rendszer (levezetett) vetuleti atszamitas\",METHOD[\"Oblique Stereographic\",ID[\"EPSG\",9809]],PARAMETER[\"Latitude of natural origin\",47.4860105555556,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",19.0520981388889,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"(E)\",east,ORDER[1],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]],AXIS[\"(N)\",north,ORDER[2],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]]",
+      "bound_crs_definition": "BOUNDCRS[SOURCECRS[PROJCRS[\"BOV / Budapesti Onallo Vetuleti rendszer (levezetett)\",BASEGEOGCRS[\"Budapest varosi haromszogelesi halozat (1930-as evek) (geographic)\",DATUM[\"Budapest varosi haromszogelesi halozat (1930-as evek)\",ELLIPSOID[\"Bessel 1841\",6377397.155,299.1528128,LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8901]]],CONVERSION[\"BOV / Budapesti Onallo Vetuleti rendszer (levezetett) vetuleti atszamitas\",METHOD[\"Oblique Stereographic\",ID[\"EPSG\",9809]],PARAMETER[\"Latitude of natural origin\",47.4860105555556,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",19.0520981388889,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"(E)\",east,ORDER[1],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]],AXIS[\"(N)\",north,ORDER[2],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]]],TARGETCRS[GEOGCRS[\"WGS 84\",DATUM[\"World Geodetic System 1984\",ELLIPSOID[\"WGS 84\",6378137,298.257223563,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],CS[ellipsoidal,2],AXIS[\"latitude\",north,ORDER[1],ANGLEUNIT[\"degree\",0.0174532925199433]],AXIS[\"longitude\",east,ORDER[2],ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4326]]],ABRIDGEDTRANSFORMATION[\"Transformation from unknown to WGS84\",METHOD[\"Position Vector transformation (geog2D domain)\",ID[\"EPSG\",9606]],PARAMETER[\"X-axis translation\",595.75,ID[\"EPSG\",8605]],PARAMETER[\"Y-axis translation\",121.09,ID[\"EPSG\",8606]],PARAMETER[\"Z-axis translation\",515.5,ID[\"EPSG\",8607]],PARAMETER[\"X-axis rotation\",8.227,ID[\"EPSG\",8608]],PARAMETER[\"Y-axis rotation\",-1.5193,ID[\"EPSG\",8609]],PARAMETER[\"Z-axis rotation\",-5.0121,ID[\"EPSG\",8610]],PARAMETER[\"Scale difference\",0.9999973271,ID[\"EPSG\",8611]]]]",
+      "to_eov_operation": null,
+      "verified": false,
+      "transformable_to_eov": true,
+      "area_of_use": {
+        "type": "bbox",
+        "west": 18.78,
+        "south": 47.31,
+        "east": 19.32,
+        "north": 47.67
+      },
+      "geographic_priority": {
+        "preferred_area": {
+          "type": "bbox",
+          "west": 18.78,
+          "south": 47.31,
+          "east": 19.32,
+          "north": 47.67
+        },
+        "exclusive": true,
+        "weight": 1.5,
+        "description": "Gellérthegy 20 km-es környezete – a BME hivatalos BÖV→EOV szolgáltatásának dokumentált érvényességi tartománya."
+      },
+      "historical_period": {
+        "original_survey_from": 1933,
+        "original_survey_to": 1977,
+        "continued_use_to": 1986
+      },
+      "typical_map_types": [
+        "urban_survey",
+        "cadastral"
+      ],
+      "typical_scales": [
+        "1:1000",
+        "1:5000"
+      ],
+      "typical_period": "1930-as évek városi háromszögelés; felmérés 1941–1977, szelvények 1944–1986",
+      "aliases": [
+        "BOV",
+        "budapesti önálló vetület",
+        "Budapest városi rendszer",
+        "városi rendszer"
+      ],
+      "source_references": [
+        "Varga József (BME): Kataszteri vetületek. http://www.agt.bme.hu/staff_h/varga/vetulettan/katvet.html",
+        "Timár G., Sipos B., Kovács B., Kozma G. (2024): Budapest nagy méretarányú kerületi térképsorozatai (1944–1986) és georeferálásuk. Catastrum 11(1): 41–48. https://epa.oszk.hu/04300/04359/00039/pdf/EPA04359_catastrum_2024_01_041-048.pdf",
+        "BME Geodézia és Geoinformatika Tanszék: BÖV → EOV átszámítás ötödfokú polinommal, Gellérthegy 20 km-es környezetében. https://www.agt.bme.hu/on_line/bov2eov/bov2eov_doc.html"
+      ],
+      "parameter_provenance": [
+        "Vetület: sztereografikus vetítés a régi magyar Gauss-gömbről — Varga J. (BME).",
+        "Alapfelület, vetületi kezdőpont és tengelytájolás megegyezik a budapesti sztereografikus (országos) rendszerével — Varga J. (BME).",
+        "x0 = y0 = 0: „a Gellért-hegyi alappont a koordináta-rendszer origója, ott mind a keleti, mind az északi koordinátaérték nulla” — Catastrum 11(1), 2024.",
+        "Szelvényméretarányok: 1:1000 (800 × 600 m) és 1:5000 (1600 × 2400 m) — Catastrum 11(1), 2024.",
+        "SZÁRMAZTATOTT definíció: a fenti, forrásolt komponensekből állítottuk össze; ilyen PROJ-string publikálva NINCS."
+      ],
+      "warnings": [
+        "A BÖV önálló városi háromszögelési hálózaton áll, ezért az STG-től kis mértékben (dm-cm nagyságrendben) eltér; a kettő között az átszámítás nem szabatos.",
+        "A BME hivatalos BÖV→EOV átszámítása ÖTÖDFOKÚ POLINOM, nem CRS-művelet. A plugin PROJ-alapú transzformációja ezt csak közelíti.",
+        "verified = false: nincs publikált BÖV PROJ-definíció, ezért automatikus végleges EOV-export nem engedélyezett.",
+        "A tengelytájolásra vonatkozó források ellentmondanak: Varga délnyugati tájolást ír le, a validált PROJ-string alapértelmezett kelet/észak tengelyeket használ."
+      ],
+      "notes": "Külön jelölt az STG mellett – a kettőt tilos egyetlen „Budapest” jelöltté összevonni. Budapesten kívül alapértelmezés szerint kikapcsolva indul, de manuálisan bármikor bekapcsolható.",
+      "is_null_model": false
+    },
+    {
+      "id": "eov",
+      "short_name": "EOV",
+      "name_hu": "HD72 / Egységes Országos Vetület",
+      "name_en": "HD72 / Hungarian Unified National Projection",
+      "category": "hungarian_cadastral",
+      "candidate_type": "projected_crs",
+      "enabled_by_default": true,
+      "priority": 60,
+      "definition_type": "WKT2_2019",
+      "definition": "PROJCRS[\"HD72 / EOV\",BASEGEOGCRS[\"HD72\",DATUM[\"Hungarian Datum 1972\",ELLIPSOID[\"GRS 1967\",6378160,298.247167427,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4237]],CONVERSION[\"Egyseges Orszagos Vetuleti\",METHOD[\"Hotine Oblique Mercator (variant B)\",ID[\"EPSG\",9815]],PARAMETER[\"Latitude of projection centre\",47.1443937222222,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8811]],PARAMETER[\"Longitude of projection centre\",19.0485717777778,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8812]],PARAMETER[\"Azimuth at projection centre\",90,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8813]],PARAMETER[\"Angle from Rectified to Skew Grid\",90,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8814]],PARAMETER[\"Scale factor at projection centre\",0.99993,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8815]],PARAMETER[\"Easting at projection centre\",650000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8816]],PARAMETER[\"Northing at projection centre\",200000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8817]]],CS[Cartesian,2],AXIS[\"easting (Y)\",east,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"northing (X)\",north,ORDER[2],LENGTHUNIT[\"metre\",1]],USAGE[SCOPE[\"Engineering survey, topographic mapping.\"],AREA[\"Hungary.\"],BBOX[45.74,16.11,48.58,22.9]],ID[\"EPSG\",23700]]",
+      "bound_crs_definition": null,
+      "to_eov_operation": null,
+      "verified": true,
+      "transformable_to_eov": true,
+      "area_of_use": {
+        "type": "bbox",
+        "west": 16.11,
+        "south": 45.74,
+        "east": 22.9,
+        "north": 48.58
+      },
+      "geographic_priority": {
+        "preferred_area": {
+          "type": "bbox",
+          "west": 16.11,
+          "south": 45.74,
+          "east": 22.9,
+          "north": 48.58
+        },
+        "exclusive": false,
+        "weight": 1.0,
+        "description": ""
+      },
+      "historical_period": {
+        "original_survey_from": 1975,
+        "original_survey_to": null,
+        "continued_use_to": null
+      },
+      "typical_map_types": [
+        "cadastral",
+        "topographic",
+        "urban_survey"
+      ],
+      "typical_scales": [
+        "1:1000",
+        "1:2000",
+        "1:4000",
+        "1:10000"
+      ],
+      "typical_period": "1975-től napjainkig",
+      "aliases": [
+        "EPSG:23700",
+        "Egységes Országos Vetület",
+        "eov_control"
+      ],
+      "source_references": [
+        "EPSG:23700 (https://epsg.io/23700)",
+        "Mihály Sz. (MFTTT/BME): Φ0 = 47°08'39,8174\", Λ0 = 19°02'54,8584\", m0 = 0,99993"
+      ],
+      "parameter_provenance": [
+        "EPSG regiszter: +proj=somerc +lat_0=47.1443937222222 +lon_0=19.0485717777778 +k_0=0.99993 +x_0=650000 +y_0=200000 +ellps=GRS67 +towgs84=52.17,-71.82,-14.9,0,0,0,0",
+        "Gauss-gömb: R = 6 379 743,001 m, normálparallelkör 47°10'00\"."
+      ],
+      "warnings": [
+        "A PROJ 'somerc' az EOV-t kb. 1,5 mm maradékkal közelíti (Molnár & Tóth, FIG 2022)."
+      ],
+      "notes": "Mindig szerepeljen kontrolljelöltként: a térkép valóban készülhetett EOV-ban, vagy később EOV-ba dolgozhatták át. Ha az EOV nyer, a plugin NEM végez felesleges EOV → EOV újravetítést.",
+      "is_null_model": false
+    },
+    {
+      "id": "vtn_local",
+      "short_name": "VTN",
+      "name_hu": "Vetület nélküli vagy helyi rendszer (helyi similarity nullmodell)",
+      "name_en": "Projectionless / local system (local similarity null model)",
+      "category": "local_unknown",
+      "candidate_type": "local_null_model",
+      "enabled_by_default": true,
+      "priority": 70,
+      "definition_type": "NONE",
+      "definition": "",
+      "bound_crs_definition": null,
+      "to_eov_operation": null,
+      "verified": false,
+      "transformable_to_eov": false,
+      "area_of_use": {
+        "type": "bbox",
+        "west": null,
+        "south": null,
+        "east": null,
+        "north": null
+      },
+      "geographic_priority": null,
+      "historical_period": {
+        "original_survey_from": null,
+        "original_survey_to": null,
+        "continued_use_to": null
+      },
+      "typical_map_types": [
+        "cadastral",
+        "urban_survey",
+        "other"
+      ],
+      "typical_scales": [
+        "1:500",
+        "1:1000",
+        "1:1440",
+        "1:2000",
+        "1:2880",
+        "egyéb",
+        "ismeretlen"
+      ],
+      "typical_period": "bármely korszak",
+      "aliases": [
+        "VTN",
+        "vetület nélküli rendszer",
+        "helyi rendszer"
+      ],
+      "source_references": [
+        "—"
+      ],
+      "parameter_provenance": [
+        "Ez NEM valódi CRS, és NEM kap mesterséges WKT-, EPSG- vagy PROJ-definíciót.",
+        "Jelentése: helyi síkkoordináta-rendszer, térképművenként eltérő koordináta-kezdőponttal, ismeretlen vagy nem országos vetülettel.",
+        "Illesztési modellje HELYI SIMILARITY (eltolás, forgatás, egységes méretarány) – ugyanannyi szabadságfok, mint a vetületi jelöltek elsődleges modelljében, ezért tisztességes összehasonlítási alap."
+      ],
+      "warnings": [
+        "A VTN nem valódi CRS, ezért belőle szabályos történeti CRS → EOV transzformáció NEM végezhető.",
+        "Ha a VTN nyer, a plugin csak közvetlen GCP-alapú EOV-illesztést kínál fel, és a kimenetet ennek megfelelően jelöli."
+      ],
+      "notes": "Elsődleges statisztikai nullmodell. Ha egyik országos vetület sem ad érdemben jobb keresztvalidációs eredményt ennél, az eredmény: országos vetületi rendszer nem azonosítható megbízhatóan.",
+      "is_null_model": true,
+      "null_model_fit": "similarity"
+    },
+    {
+      "id": "local_affine_null_model",
+      "short_name": "VTN-affin",
+      "name_hu": "Helyi affin rendszer (diagnosztikai nullmodell)",
+      "name_en": "Local affine system (diagnostic null model)",
+      "category": "local_unknown",
+      "candidate_type": "local_null_model",
+      "enabled_by_default": true,
+      "priority": 60,
+      "definition_type": "NONE",
+      "definition": "",
+      "bound_crs_definition": null,
+      "to_eov_operation": null,
+      "verified": false,
+      "transformable_to_eov": false,
+      "area_of_use": {
+        "type": "bbox",
+        "west": null,
+        "south": null,
+        "east": null,
+        "north": null
+      },
+      "geographic_priority": null,
+      "historical_period": {
+        "original_survey_from": null,
+        "original_survey_to": null,
+        "continued_use_to": null
+      },
+      "typical_map_types": [
+        "cadastral",
+        "urban_survey",
+        "other"
+      ],
+      "typical_scales": [
+        "ismeretlen"
+      ],
+      "typical_period": "bármely korszak",
+      "aliases": [
+        "helyi affin nullmodell"
+      ],
+      "source_references": [
+        "—"
+      ],
+      "parameter_provenance": [
+        "Illesztési modellje HELYI AFFIN (eltolás, forgatás, külön X/Y skála, nyírás).",
+        "Több szabadságfoka van, ezért részben elnyelheti a papír- és szkennelési torzulást."
+      ],
+      "warnings": [
+        "Túl nagy szabadságfoka miatt elfedheti a valódi vetületi eltéréseket, ezért a bizonyosság megítélésénél NEM ez az összehasonlítási alap, hanem a VTN similarity-nullmodell."
+      ],
+      "notes": "Diagnosztikai nullmodell: a papír- és szkennelési torzulás mértékének becslésére.",
+      "is_null_model": true,
+      "null_model_fit": "affine"
+    },
+    {
+      "id": "gk_s42_83_zone3",
+      "short_name": "GK/3835",
+      "name_hu": "Pulkovo 1942(83) / Gauss-Krüger 3. zóna (15°E)",
+      "name_en": "Pulkovo 1942(83) / Gauss-Kruger zone 3",
+      "category": "topographic_military",
+      "candidate_type": "topographic_crs",
+      "enabled_by_default": false,
+      "priority": 55,
+      "definition_type": "WKT2_2019",
+      "definition": "PROJCRS[\"Pulkovo 1942(83) / Gauss-Kruger zone 3\",BASEGEOGCRS[\"Pulkovo 1942(83)\",DATUM[\"Pulkovo 1942(83)\",ELLIPSOID[\"Krassowsky 1940\",6378245,298.3,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4178]],CONVERSION[\"6-degree Gauss-Kruger zone 3\",METHOD[\"Transverse Mercator\",ID[\"EPSG\",9807]],PARAMETER[\"Latitude of natural origin\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",15,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",3500000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"northing (X)\",north,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"easting (Y)\",east,ORDER[2],LENGTHUNIT[\"metre\",1]],USAGE[SCOPE[\"Military survey.\"],AREA[\"Germany (former DDR) - onshore east of 12°E. Czechia, Hungary and Slovakia - west of 18°E.\"],BBOX[45.78,12,54.74,18.01]],ID[\"EPSG\",3835]]",
+      "bound_crs_definition": null,
+      "to_eov_operation": null,
+      "verified": true,
+      "transformable_to_eov": true,
+      "area_of_use": {
+        "type": "bbox",
+        "west": 16.11,
+        "south": 45.74,
+        "east": 22.9,
+        "north": 48.58
+      },
+      "geographic_priority": {
+        "preferred_area": {
+          "type": "bbox",
+          "west": 16.11,
+          "south": 45.74,
+          "east": 18.0,
+          "north": 48.58
+        },
+        "exclusive": true,
+        "weight": 1.0,
+        "description": "A zóna Magyarországot fedő része; a 18°E hosszúsági határ választja el a két zónát."
+      },
+      "historical_period": {
+        "original_survey_from": 1950,
+        "original_survey_to": 2004,
+        "continued_use_to": 2010
+      },
+      "typical_map_types": [
+        "topographic",
+        "military"
+      ],
+      "typical_scales": [
+        "1:10000",
+        "1:25000",
+        "1:50000",
+        "1:100000"
+      ],
+      "typical_period": "1950-es évektől, a NATO-kompatibilis UTM-re való áttérésig (2004)",
+      "aliases": [
+        "Gauss-Krüger",
+        "GK",
+        "S-42",
+        "EPSG:3835"
+      ],
+      "source_references": [
+        "EPSG:3835 (https://epsg.io/3835)",
+        "Timár G., Kubány Cs., Molnár G. (2003): Az 1:200 000-es Gauss-Krüger szelvények geodéziai dátuma. Geodézia és Kartográfia 55(7). https://real-j.mtak.hu/18365/13/GeK_2003_7.pdf",
+        "Varga József (BME): Topográfiai térképrendszerek. http://www.agt.bme.hu/staff_h/varga/topog/topog.html"
+      ],
+      "parameter_provenance": [
+        "EPSG:3835 – Pulkovo 1942(83) / Gauss-Kruger zone 3.",
+        "PROJ: +proj=tmerc +lat_0=0 +lon_0=15 +k=1 +x_0=3500000 +y_0=0 +ellps=krass +towgs84=26,-121,-78,0,0,0,0 (epsg.io/3835).",
+        "Datum: S-42 (Pulkovo 1942), Kraszovszkij 1940 ellipszoid. Magyarországot 6°-os zónák fedik, határuk 18°E; a 3. zóna középmeridiánja 15°E, a 4. zónáé 21°E."
+      ],
+      "warnings": [
+        "Kataszteri, 1:2880 méretarányú térképeknél NEM elsődleges jelölt.",
+        "A Gauss–Krüger-rendszereket zónánként külön jelöltként kell vizsgálni; „általános Gauss–Krüger” modell nem értelmezhető."
+      ],
+      "notes": "A magyar topográfiai térképezés Gauss–Krüger rendszere. Figyelem: az EPSG:28403 elavult, az EPSG:28404 pedig nem fedi Magyarországot – ezért ezeket a plugin nem használja.",
+      "is_null_model": false
+    },
+    {
+      "id": "gk_s42_83_zone4",
+      "short_name": "GK/3836",
+      "name_hu": "Pulkovo 1942(83) / Gauss-Krüger 4. zóna (21°E)",
+      "name_en": "Pulkovo 1942(83) / Gauss-Kruger zone 4",
+      "category": "topographic_military",
+      "candidate_type": "topographic_crs",
+      "enabled_by_default": false,
+      "priority": 58,
+      "definition_type": "WKT2_2019",
+      "definition": "PROJCRS[\"Pulkovo 1942(83) / Gauss-Kruger zone 4\",BASEGEOGCRS[\"Pulkovo 1942(83)\",DATUM[\"Pulkovo 1942(83)\",ELLIPSOID[\"Krassowsky 1940\",6378245,298.3,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4178]],CONVERSION[\"6-degree Gauss-Kruger zone 4\",METHOD[\"Transverse Mercator\",ID[\"EPSG\",9807]],PARAMETER[\"Latitude of natural origin\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",21,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",4500000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"northing (X)\",north,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"easting (Y)\",east,ORDER[2],LENGTHUNIT[\"metre\",1]],USAGE[SCOPE[\"Military survey.\"],AREA[\"Czechia, Hungary and Slovakia - east of 18°E.\"],BBOX[45.74,18,50.06,22.9]],ID[\"EPSG\",3836]]",
+      "bound_crs_definition": null,
+      "to_eov_operation": null,
+      "verified": true,
+      "transformable_to_eov": true,
+      "area_of_use": {
+        "type": "bbox",
+        "west": 16.11,
+        "south": 45.74,
+        "east": 22.9,
+        "north": 48.58
+      },
+      "geographic_priority": {
+        "preferred_area": {
+          "type": "bbox",
+          "west": 18.0,
+          "south": 45.74,
+          "east": 22.9,
+          "north": 48.58
+        },
+        "exclusive": true,
+        "weight": 1.0,
+        "description": "A zóna Magyarországot fedő része; a 18°E hosszúsági határ választja el a két zónát."
+      },
+      "historical_period": {
+        "original_survey_from": 1950,
+        "original_survey_to": 2004,
+        "continued_use_to": 2010
+      },
+      "typical_map_types": [
+        "topographic",
+        "military"
+      ],
+      "typical_scales": [
+        "1:10000",
+        "1:25000",
+        "1:50000",
+        "1:100000"
+      ],
+      "typical_period": "1950-es évektől, a NATO-kompatibilis UTM-re való áttérésig (2004)",
+      "aliases": [
+        "Gauss-Krüger",
+        "GK",
+        "S-42",
+        "EPSG:3836"
+      ],
+      "source_references": [
+        "EPSG:3836 (https://epsg.io/3836)",
+        "Timár G., Kubány Cs., Molnár G. (2003): Az 1:200 000-es Gauss-Krüger szelvények geodéziai dátuma. Geodézia és Kartográfia 55(7). https://real-j.mtak.hu/18365/13/GeK_2003_7.pdf",
+        "Varga József (BME): Topográfiai térképrendszerek. http://www.agt.bme.hu/staff_h/varga/topog/topog.html"
+      ],
+      "parameter_provenance": [
+        "EPSG:3836 – Pulkovo 1942(83) / Gauss-Kruger zone 4.",
+        "PROJ: +proj=tmerc +lat_0=0 +lon_0=21 +k=1 +x_0=4500000 +y_0=0 +ellps=krass +towgs84=28,-121,-77,0,0,0,0 (epsg.io/3836).",
+        "Datum: S-42 (Pulkovo 1942), Kraszovszkij 1940 ellipszoid. Magyarországot 6°-os zónák fedik, határuk 18°E; a 3. zóna középmeridiánja 15°E, a 4. zónáé 21°E."
+      ],
+      "warnings": [
+        "Kataszteri, 1:2880 méretarányú térképeknél NEM elsődleges jelölt.",
+        "A Gauss–Krüger-rendszereket zónánként külön jelöltként kell vizsgálni; „általános Gauss–Krüger” modell nem értelmezhető."
+      ],
+      "notes": "A magyar topográfiai térképezés Gauss–Krüger rendszere. Figyelem: az EPSG:28403 elavult, az EPSG:28404 pedig nem fedi Magyarországot – ezért ezeket a plugin nem használja.",
+      "is_null_model": false
+    },
+    {
+      "id": "gk_s42_58_zone3",
+      "short_name": "GK/3333",
+      "name_hu": "Pulkovo 1942(58) / Gauss-Krüger 3. zóna (15°E)",
+      "name_en": "Pulkovo 1942(58) / Gauss-Kruger zone 3",
+      "category": "topographic_military",
+      "candidate_type": "topographic_crs",
+      "enabled_by_default": false,
+      "priority": 50,
+      "definition_type": "WKT2_2019",
+      "definition": "PROJCRS[\"Pulkovo 1942(58) / Gauss-Kruger zone 3\",BASEGEOGCRS[\"Pulkovo 1942(58)\",DATUM[\"Pulkovo 1942(58)\",ELLIPSOID[\"Krassowsky 1940\",6378245,298.3,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4179]],CONVERSION[\"6-degree Gauss-Kruger zone 3\",METHOD[\"Transverse Mercator\",ID[\"EPSG\",9807]],PARAMETER[\"Latitude of natural origin\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",15,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",3500000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"northing (X)\",north,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"easting (Y)\",east,ORDER[2],LENGTHUNIT[\"metre\",1]],USAGE[SCOPE[\"Military survey.\"],AREA[\"Germany (former DDR) - onshore east of 12°E. Poland - onshore west of 18°E. Czechia, Hungary and Slovakia - west of 18°E.\"],BBOX[45.78,12,54.89,18]],ID[\"EPSG\",3333]]",
+      "bound_crs_definition": null,
+      "to_eov_operation": null,
+      "verified": true,
+      "transformable_to_eov": true,
+      "area_of_use": {
+        "type": "bbox",
+        "west": 16.11,
+        "south": 45.74,
+        "east": 22.9,
+        "north": 48.58
+      },
+      "geographic_priority": {
+        "preferred_area": {
+          "type": "bbox",
+          "west": 16.11,
+          "south": 45.74,
+          "east": 18.0,
+          "north": 48.58
+        },
+        "exclusive": true,
+        "weight": 1.0,
+        "description": "A zóna Magyarországot fedő része; a 18°E hosszúsági határ választja el a két zónát."
+      },
+      "historical_period": {
+        "original_survey_from": 1950,
+        "original_survey_to": 2004,
+        "continued_use_to": 2010
+      },
+      "typical_map_types": [
+        "topographic",
+        "military"
+      ],
+      "typical_scales": [
+        "1:10000",
+        "1:25000",
+        "1:50000",
+        "1:100000"
+      ],
+      "typical_period": "1950-es évektől, a NATO-kompatibilis UTM-re való áttérésig (2004)",
+      "aliases": [
+        "Gauss-Krüger",
+        "GK",
+        "S-42",
+        "EPSG:3333"
+      ],
+      "source_references": [
+        "EPSG:3333 (https://epsg.io/3333)",
+        "Timár G., Kubány Cs., Molnár G. (2003): Az 1:200 000-es Gauss-Krüger szelvények geodéziai dátuma. Geodézia és Kartográfia 55(7). https://real-j.mtak.hu/18365/13/GeK_2003_7.pdf",
+        "Varga József (BME): Topográfiai térképrendszerek. http://www.agt.bme.hu/staff_h/varga/topog/topog.html"
+      ],
+      "parameter_provenance": [
+        "EPSG:3333 – Pulkovo 1942(58) / Gauss-Kruger zone 3.",
+        "Datum: S-42 (Pulkovo 1942), Kraszovszkij 1940 ellipszoid. Magyarországot 6°-os zónák fedik, határuk 18°E; a 3. zóna középmeridiánja 15°E, a 4. zónáé 21°E."
+      ],
+      "warnings": [
+        "Kataszteri, 1:2880 méretarányú térképeknél NEM elsődleges jelölt.",
+        "A Gauss–Krüger-rendszereket zónánként külön jelöltként kell vizsgálni; „általános Gauss–Krüger” modell nem értelmezhető."
+      ],
+      "notes": "A magyar topográfiai térképezés Gauss–Krüger rendszere. Figyelem: az EPSG:28403 elavult, az EPSG:28404 pedig nem fedi Magyarországot – ezért ezeket a plugin nem használja.",
+      "is_null_model": false
+    },
+    {
+      "id": "gk_s42_58_zone4",
+      "short_name": "GK/3334",
+      "name_hu": "Pulkovo 1942(58) / Gauss-Krüger 4. zóna (21°E)",
+      "name_en": "Pulkovo 1942(58) / Gauss-Kruger zone 4",
+      "category": "topographic_military",
+      "candidate_type": "topographic_crs",
+      "enabled_by_default": false,
+      "priority": 52,
+      "definition_type": "WKT2_2019",
+      "definition": "PROJCRS[\"Pulkovo 1942(58) / Gauss-Kruger zone 4\",BASEGEOGCRS[\"Pulkovo 1942(58)\",DATUM[\"Pulkovo 1942(58)\",ELLIPSOID[\"Krassowsky 1940\",6378245,298.3,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4179]],CONVERSION[\"6-degree Gauss-Kruger zone 4\",METHOD[\"Transverse Mercator\",ID[\"EPSG\",9807]],PARAMETER[\"Latitude of natural origin\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",21,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",4500000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"northing (X)\",north,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"easting (Y)\",east,ORDER[2],LENGTHUNIT[\"metre\",1]],USAGE[SCOPE[\"Military survey.\"],AREA[\"Albania - onshore east of 18°E. Czechia, Hungary and Slovakia - east of 18°E. Poland - onshore between 18°E and 24°E. Bulgaria and Romania - onshore west of 24°E.\"],BBOX[39.64,18,54.89,24]],ID[\"EPSG\",3334]]",
+      "bound_crs_definition": null,
+      "to_eov_operation": null,
+      "verified": true,
+      "transformable_to_eov": true,
+      "area_of_use": {
+        "type": "bbox",
+        "west": 16.11,
+        "south": 45.74,
+        "east": 22.9,
+        "north": 48.58
+      },
+      "geographic_priority": {
+        "preferred_area": {
+          "type": "bbox",
+          "west": 18.0,
+          "south": 45.74,
+          "east": 22.9,
+          "north": 48.58
+        },
+        "exclusive": true,
+        "weight": 1.0,
+        "description": "A zóna Magyarországot fedő része; a 18°E hosszúsági határ választja el a két zónát."
+      },
+      "historical_period": {
+        "original_survey_from": 1950,
+        "original_survey_to": 2004,
+        "continued_use_to": 2010
+      },
+      "typical_map_types": [
+        "topographic",
+        "military"
+      ],
+      "typical_scales": [
+        "1:10000",
+        "1:25000",
+        "1:50000",
+        "1:100000"
+      ],
+      "typical_period": "1950-es évektől, a NATO-kompatibilis UTM-re való áttérésig (2004)",
+      "aliases": [
+        "Gauss-Krüger",
+        "GK",
+        "S-42",
+        "EPSG:3334"
+      ],
+      "source_references": [
+        "EPSG:3334 (https://epsg.io/3334)",
+        "Timár G., Kubány Cs., Molnár G. (2003): Az 1:200 000-es Gauss-Krüger szelvények geodéziai dátuma. Geodézia és Kartográfia 55(7). https://real-j.mtak.hu/18365/13/GeK_2003_7.pdf",
+        "Varga József (BME): Topográfiai térképrendszerek. http://www.agt.bme.hu/staff_h/varga/topog/topog.html"
+      ],
+      "parameter_provenance": [
+        "EPSG:3334 – Pulkovo 1942(58) / Gauss-Kruger zone 4.",
+        "Datum: S-42 (Pulkovo 1942), Kraszovszkij 1940 ellipszoid. Magyarországot 6°-os zónák fedik, határuk 18°E; a 3. zóna középmeridiánja 15°E, a 4. zónáé 21°E."
+      ],
+      "warnings": [
+        "Kataszteri, 1:2880 méretarányú térképeknél NEM elsődleges jelölt.",
+        "A Gauss–Krüger-rendszereket zónánként külön jelöltként kell vizsgálni; „általános Gauss–Krüger” modell nem értelmezhető."
+      ],
+      "notes": "A magyar topográfiai térképezés Gauss–Krüger rendszere. Figyelem: az EPSG:28403 elavult, az EPSG:28404 pedig nem fedi Magyarországot – ezért ezeket a plugin nem használja.",
+      "is_null_model": false
+    },
+    {
+      "id": "etrs89_utm33n",
+      "short_name": "UTM33/ETRS89",
+      "name_hu": "ETRS89 / UTM 33N zóna",
+      "name_en": "ETRS89 / UTM zone 33N",
+      "category": "modern_utm",
+      "candidate_type": "modern_crs",
+      "enabled_by_default": false,
+      "priority": 40,
+      "definition_type": "WKT2_2019",
+      "definition": "PROJCRS[\"ETRS89 / UTM zone 33N\",BASEGEOGCRS[\"ETRS89\",ENSEMBLE[\"European Terrestrial Reference System 1989 ensemble\",MEMBER[\"European Terrestrial Reference Frame 1989\"],MEMBER[\"European Terrestrial Reference Frame 1990\"],MEMBER[\"European Terrestrial Reference Frame 1991\"],MEMBER[\"European Terrestrial Reference Frame 1992\"],MEMBER[\"European Terrestrial Reference Frame 1993\"],MEMBER[\"European Terrestrial Reference Frame 1994\"],MEMBER[\"European Terrestrial Reference Frame 1996\"],MEMBER[\"European Terrestrial Reference Frame 1997\"],MEMBER[\"European Terrestrial Reference Frame 2000\"],MEMBER[\"European Terrestrial Reference Frame 2005\"],MEMBER[\"European Terrestrial Reference Frame 2014\"],MEMBER[\"European Terrestrial Reference Frame 2020\"],ELLIPSOID[\"GRS 1980\",6378137,298.257222101,LENGTHUNIT[\"metre\",1]],ENSEMBLEACCURACY[0.1]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4258]],CONVERSION[\"UTM zone 33N\",METHOD[\"Transverse Mercator\",ID[\"EPSG\",9807]],PARAMETER[\"Latitude of natural origin\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",15,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",0.9996,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",500000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"(E)\",east,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"(N)\",north,ORDER[2],LENGTHUNIT[\"metre\",1]],USAGE[SCOPE[\"Engineering survey, topographic mapping.\"],AREA[\"Europe between 12°E and 18°E: Austria; Croatia; Denmark - offshore and offshore; Germany - onshore and offshore; Italy - onshore and offshore; Norway including Svalbard - onshore and offshore.\"],BBOX[34.79,12,84.01,18.01]],USAGE[SCOPE[\"Pan-European conformal mapping at scales larger than 1:500,000.\"],AREA[\"Europe between 12°E and 18°E and approximately 34°30'N to 84°N.\"],BBOX[34.49,12,84.01,18.01]],ID[\"EPSG\",25833]]",
+      "bound_crs_definition": null,
+      "to_eov_operation": null,
+      "verified": true,
+      "transformable_to_eov": true,
+      "area_of_use": {
+        "type": "bbox",
+        "west": 16.11,
+        "south": 45.74,
+        "east": 22.9,
+        "north": 48.58
+      },
+      "geographic_priority": {
+        "preferred_area": {
+          "type": "bbox",
+          "west": 16.11,
+          "south": 45.74,
+          "east": 18.0,
+          "north": 48.58
+        },
+        "exclusive": true,
+        "weight": 1.0,
+        "description": "Az UTM-zónahatár 18°E; Magyarország nyugati harmada a 33., keleti kétharmada a 34. zónába esik."
+      },
+      "historical_period": {
+        "original_survey_from": 2004,
+        "original_survey_to": null,
+        "continued_use_to": null
+      },
+      "typical_map_types": [
+        "topographic",
+        "military",
+        "other"
+      ],
+      "typical_scales": [
+        "1:25000",
+        "1:50000"
+      ],
+      "typical_period": "2004-től, a NATO-kompatibilis magyar topográfiai térképezésben",
+      "aliases": [
+        "UTM",
+        "EPSG:25833"
+      ],
+      "source_references": [
+        "EPSG:25833 (https://epsg.io/25833)"
+      ],
+      "parameter_provenance": [
+        "EPSG:25833 – ETRS89 / UTM zone 33N. Középmeridián: 15°E, k0 = 0,9996, x0 = 500 000, y0 = 0.",
+        "Megjegyzés: az EPSG országlistája az ETRS89/UTM zónáknál nem sorolja fel Magyarországot, a kiterjedési poligon viszont lefedi. A plugin ezért befoglaló téglalap alapján szűr, nem országlista alapján."
+      ],
+      "warnings": [
+        "Kataszteri térképeknél nem elsődleges jelölt; alapértelmezés szerint kikapcsolva indul."
+      ],
+      "notes": "Modern kiegészítő rendszer; akkor kapcsolja be, ha topográfiai vagy újabb térképet vizsgál.",
+      "is_null_model": false
+    },
+    {
+      "id": "etrs89_utm34n",
+      "short_name": "UTM34/ETRS89",
+      "name_hu": "ETRS89 / UTM 34N zóna",
+      "name_en": "ETRS89 / UTM zone 34N",
+      "category": "modern_utm",
+      "candidate_type": "modern_crs",
+      "enabled_by_default": false,
+      "priority": 42,
+      "definition_type": "WKT2_2019",
+      "definition": "PROJCRS[\"ETRS89 / UTM zone 34N\",BASEGEOGCRS[\"ETRS89\",ENSEMBLE[\"European Terrestrial Reference System 1989 ensemble\",MEMBER[\"European Terrestrial Reference Frame 1989\"],MEMBER[\"European Terrestrial Reference Frame 1990\"],MEMBER[\"European Terrestrial Reference Frame 1991\"],MEMBER[\"European Terrestrial Reference Frame 1992\"],MEMBER[\"European Terrestrial Reference Frame 1993\"],MEMBER[\"European Terrestrial Reference Frame 1994\"],MEMBER[\"European Terrestrial Reference Frame 1996\"],MEMBER[\"European Terrestrial Reference Frame 1997\"],MEMBER[\"European Terrestrial Reference Frame 2000\"],MEMBER[\"European Terrestrial Reference Frame 2005\"],MEMBER[\"European Terrestrial Reference Frame 2014\"],MEMBER[\"European Terrestrial Reference Frame 2020\"],ELLIPSOID[\"GRS 1980\",6378137,298.257222101,LENGTHUNIT[\"metre\",1]],ENSEMBLEACCURACY[0.1]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4258]],CONVERSION[\"UTM zone 34N\",METHOD[\"Transverse Mercator\",ID[\"EPSG\",9807]],PARAMETER[\"Latitude of natural origin\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",21,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",0.9996,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",500000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"(E)\",east,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"(N)\",north,ORDER[2],LENGTHUNIT[\"metre\",1]],USAGE[SCOPE[\"Engineering survey, topographic mapping.\"],AREA[\"Europe between 18°E and 24°E: Bulgaria; Croatia; Italy - onshore and offshore; Norway including Svalbard - onshore and offshore.\"],BBOX[34.76,18,84.01,24.01]],USAGE[SCOPE[\"Pan-European conformal mapping at scales larger than 1:500,000.\"],AREA[\"Europe between 18°E and 24°E and approximately 33°36'N to 84°N.\"],BBOX[33.59,18,84.01,24.01]],ID[\"EPSG\",25834]]",
+      "bound_crs_definition": null,
+      "to_eov_operation": null,
+      "verified": true,
+      "transformable_to_eov": true,
+      "area_of_use": {
+        "type": "bbox",
+        "west": 16.11,
+        "south": 45.74,
+        "east": 22.9,
+        "north": 48.58
+      },
+      "geographic_priority": {
+        "preferred_area": {
+          "type": "bbox",
+          "west": 18.0,
+          "south": 45.74,
+          "east": 22.9,
+          "north": 48.58
+        },
+        "exclusive": true,
+        "weight": 1.0,
+        "description": "Az UTM-zónahatár 18°E; Magyarország nyugati harmada a 33., keleti kétharmada a 34. zónába esik."
+      },
+      "historical_period": {
+        "original_survey_from": 2004,
+        "original_survey_to": null,
+        "continued_use_to": null
+      },
+      "typical_map_types": [
+        "topographic",
+        "military",
+        "other"
+      ],
+      "typical_scales": [
+        "1:25000",
+        "1:50000"
+      ],
+      "typical_period": "2004-től, a NATO-kompatibilis magyar topográfiai térképezésben",
+      "aliases": [
+        "UTM",
+        "EPSG:25834"
+      ],
+      "source_references": [
+        "EPSG:25834 (https://epsg.io/25834)"
+      ],
+      "parameter_provenance": [
+        "EPSG:25834 – ETRS89 / UTM zone 34N. Középmeridián: 21°E, k0 = 0,9996, x0 = 500 000, y0 = 0.",
+        "Megjegyzés: az EPSG országlistája az ETRS89/UTM zónáknál nem sorolja fel Magyarországot, a kiterjedési poligon viszont lefedi. A plugin ezért befoglaló téglalap alapján szűr, nem országlista alapján."
+      ],
+      "warnings": [
+        "Kataszteri térképeknél nem elsődleges jelölt; alapértelmezés szerint kikapcsolva indul."
+      ],
+      "notes": "Modern kiegészítő rendszer; akkor kapcsolja be, ha topográfiai vagy újabb térképet vizsgál.",
+      "is_null_model": false
+    },
+    {
+      "id": "wgs84_utm33n",
+      "short_name": "UTM33/WGS84",
+      "name_hu": "WGS 84 / UTM 33N zóna",
+      "name_en": "WGS 84 / UTM zone 33N",
+      "category": "modern_utm",
+      "candidate_type": "modern_crs",
+      "enabled_by_default": false,
+      "priority": 30,
+      "definition_type": "WKT2_2019",
+      "definition": "PROJCRS[\"WGS 84 / UTM zone 33N\",BASEGEOGCRS[\"WGS 84\",ENSEMBLE[\"World Geodetic System 1984 ensemble\",MEMBER[\"World Geodetic System 1984 (Transit)\"],MEMBER[\"World Geodetic System 1984 (G730)\"],MEMBER[\"World Geodetic System 1984 (G873)\"],MEMBER[\"World Geodetic System 1984 (G1150)\"],MEMBER[\"World Geodetic System 1984 (G1674)\"],MEMBER[\"World Geodetic System 1984 (G1762)\"],MEMBER[\"World Geodetic System 1984 (G2139)\"],MEMBER[\"World Geodetic System 1984 (G2296)\"],ELLIPSOID[\"WGS 84\",6378137,298.257223563,LENGTHUNIT[\"metre\",1]],ENSEMBLEACCURACY[2.0]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4326]],CONVERSION[\"UTM zone 33N\",METHOD[\"Transverse Mercator\",ID[\"EPSG\",9807]],PARAMETER[\"Latitude of natural origin\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",15,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",0.9996,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",500000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"(E)\",east,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"(N)\",north,ORDER[2],LENGTHUNIT[\"metre\",1]],USAGE[SCOPE[\"Navigation and medium accuracy spatial referencing.\"],AREA[\"Between 12°E and 18°E, northern hemisphere between equator and 84°N, onshore and offshore. Austria. Bosnia and Herzegovina. Cameroon. Central African Republic. Chad. Congo. Croatia. Czechia. Democratic Republic of the Congo (Zaire). Gabon. Germany. Hungary. Italy. Libya. Malta. Niger. Nigeria. Norway. Poland. San Marino. Slovakia. Slovenia. Svalbard. Sweden. Vatican City State.\"],BBOX[0,12,84,18]],ID[\"EPSG\",32633]]",
+      "bound_crs_definition": null,
+      "to_eov_operation": null,
+      "verified": true,
+      "transformable_to_eov": true,
+      "area_of_use": {
+        "type": "bbox",
+        "west": 16.11,
+        "south": 45.74,
+        "east": 22.9,
+        "north": 48.58
+      },
+      "geographic_priority": {
+        "preferred_area": {
+          "type": "bbox",
+          "west": 16.11,
+          "south": 45.74,
+          "east": 18.0,
+          "north": 48.58
+        },
+        "exclusive": true,
+        "weight": 1.0,
+        "description": "Az UTM-zónahatár 18°E; Magyarország nyugati harmada a 33., keleti kétharmada a 34. zónába esik."
+      },
+      "historical_period": {
+        "original_survey_from": 1990,
+        "original_survey_to": null,
+        "continued_use_to": null
+      },
+      "typical_map_types": [
+        "topographic",
+        "military",
+        "other"
+      ],
+      "typical_scales": [
+        "1:25000",
+        "1:50000"
+      ],
+      "typical_period": "modern, globális referenciarendszer",
+      "aliases": [
+        "UTM",
+        "EPSG:32633"
+      ],
+      "source_references": [
+        "EPSG:32633 (https://epsg.io/32633)"
+      ],
+      "parameter_provenance": [
+        "EPSG:32633 – WGS 84 / UTM zone 33N. Középmeridián: 15°E, k0 = 0,9996, x0 = 500 000, y0 = 0.",
+        "Megjegyzés: az EPSG országlistája az ETRS89/UTM zónáknál nem sorolja fel Magyarországot, a kiterjedési poligon viszont lefedi. A plugin ezért befoglaló téglalap alapján szűr, nem országlista alapján."
+      ],
+      "warnings": [
+        "Kataszteri térképeknél nem elsődleges jelölt; alapértelmezés szerint kikapcsolva indul."
+      ],
+      "notes": "Modern kiegészítő rendszer; akkor kapcsolja be, ha topográfiai vagy újabb térképet vizsgál.",
+      "is_null_model": false
+    },
+    {
+      "id": "wgs84_utm34n",
+      "short_name": "UTM34/WGS84",
+      "name_hu": "WGS 84 / UTM 34N zóna",
+      "name_en": "WGS 84 / UTM zone 34N",
+      "category": "modern_utm",
+      "candidate_type": "modern_crs",
+      "enabled_by_default": false,
+      "priority": 32,
+      "definition_type": "WKT2_2019",
+      "definition": "PROJCRS[\"WGS 84 / UTM zone 34N\",BASEGEOGCRS[\"WGS 84\",ENSEMBLE[\"World Geodetic System 1984 ensemble\",MEMBER[\"World Geodetic System 1984 (Transit)\"],MEMBER[\"World Geodetic System 1984 (G730)\"],MEMBER[\"World Geodetic System 1984 (G873)\"],MEMBER[\"World Geodetic System 1984 (G1150)\"],MEMBER[\"World Geodetic System 1984 (G1674)\"],MEMBER[\"World Geodetic System 1984 (G1762)\"],MEMBER[\"World Geodetic System 1984 (G2139)\"],MEMBER[\"World Geodetic System 1984 (G2296)\"],ELLIPSOID[\"WGS 84\",6378137,298.257223563,LENGTHUNIT[\"metre\",1]],ENSEMBLEACCURACY[2.0]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4326]],CONVERSION[\"UTM zone 34N\",METHOD[\"Transverse Mercator\",ID[\"EPSG\",9807]],PARAMETER[\"Latitude of natural origin\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",21,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",0.9996,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",500000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"(E)\",east,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"(N)\",north,ORDER[2],LENGTHUNIT[\"metre\",1]],USAGE[SCOPE[\"Navigation and medium accuracy spatial referencing.\"],AREA[\"Between 18°E and 24°E, northern hemisphere between equator and 84°N, onshore and offshore. Albania. Belarus. Bosnia and Herzegovina. Bulgaria. Central African Republic. Chad. Croatia. Democratic Republic of the Congo (Zaire). Estonia. Finland. Greece. Hungary. Italy. Kosovo. Latvia. Libya. Lithuania. Montenegro. North Macedonia. Norway, including Svalbard and Bjornoys. Poland. Romania. Russian Federation. Serbia. Slovakia. Sudan. Sweden. Ukraine.\"],BBOX[0,18,84,24]],ID[\"EPSG\",32634]]",
+      "bound_crs_definition": null,
+      "to_eov_operation": null,
+      "verified": true,
+      "transformable_to_eov": true,
+      "area_of_use": {
+        "type": "bbox",
+        "west": 16.11,
+        "south": 45.74,
+        "east": 22.9,
+        "north": 48.58
+      },
+      "geographic_priority": {
+        "preferred_area": {
+          "type": "bbox",
+          "west": 18.0,
+          "south": 45.74,
+          "east": 22.9,
+          "north": 48.58
+        },
+        "exclusive": true,
+        "weight": 1.0,
+        "description": "Az UTM-zónahatár 18°E; Magyarország nyugati harmada a 33., keleti kétharmada a 34. zónába esik."
+      },
+      "historical_period": {
+        "original_survey_from": 1990,
+        "original_survey_to": null,
+        "continued_use_to": null
+      },
+      "typical_map_types": [
+        "topographic",
+        "military",
+        "other"
+      ],
+      "typical_scales": [
+        "1:25000",
+        "1:50000"
+      ],
+      "typical_period": "modern, globális referenciarendszer",
+      "aliases": [
+        "UTM",
+        "EPSG:32634"
+      ],
+      "source_references": [
+        "EPSG:32634 (https://epsg.io/32634)"
+      ],
+      "parameter_provenance": [
+        "EPSG:32634 – WGS 84 / UTM zone 34N. Középmeridián: 21°E, k0 = 0,9996, x0 = 500 000, y0 = 0.",
+        "Megjegyzés: az EPSG országlistája az ETRS89/UTM zónáknál nem sorolja fel Magyarországot, a kiterjedési poligon viszont lefedi. A plugin ezért befoglaló téglalap alapján szűr, nem országlista alapján."
+      ],
+      "warnings": [
+        "Kataszteri térképeknél nem elsődleges jelölt; alapértelmezés szerint kikapcsolva indul."
+      ],
+      "notes": "Modern kiegészítő rendszer; akkor kapcsolja be, ha topográfiai vagy újabb térképet vizsgál.",
+      "is_null_model": false
+    },
+    {
+      "id": "marosvasarhely_stereo_600k",
+      "short_name": "MV-STG",
+      "name_hu": "Marosvásárhelyi sztereografikus rendszer (+600 km eltolással)",
+      "name_en": "Marosvásárhely (Târgu Mureș) Stereographic",
+      "category": "hungarian_cadastral",
+      "candidate_type": "projected_crs",
+      "enabled_by_default": false,
+      "priority": 35,
+      "definition_type": "WKT2_2019",
+      "definition": "PROJCRS[\"unknown\",BASEGEOGCRS[\"unknown\",DATUM[\"Unknown based on Bessel 1841 ellipsoid\",ELLIPSOID[\"Bessel 1841\",6377397.155,299.1528128,LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8901]]],CONVERSION[\"unknown\",METHOD[\"Oblique Stereographic\",ID[\"EPSG\",9809]],PARAMETER[\"Latitude of natural origin\",46.5517853611111,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",24.3930375,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",600000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",600000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"(E)\",east,ORDER[1],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]],AXIS[\"(N)\",north,ORDER[2],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]]",
+      "bound_crs_definition": "BOUNDCRS[SOURCECRS[PROJCRS[\"unknown\",BASEGEOGCRS[\"unknown\",DATUM[\"Unknown based on Bessel 1841 ellipsoid using towgs84=588.85,-162.55,580.45,-14.002,-6.350,-16.231,0\",ELLIPSOID[\"Bessel 1841\",6377397.155,299.1528128,LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8901]]],CONVERSION[\"unknown\",METHOD[\"Oblique Stereographic\",ID[\"EPSG\",9809]],PARAMETER[\"Latitude of natural origin\",46.5517853611111,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",24.3930375,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",600000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",600000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"(E)\",east,ORDER[1],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]],AXIS[\"(N)\",north,ORDER[2],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]]],TARGETCRS[GEOGCRS[\"WGS 84\",DATUM[\"World Geodetic System 1984\",ELLIPSOID[\"WGS 84\",6378137,298.257223563,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],CS[ellipsoidal,2],AXIS[\"latitude\",north,ORDER[1],ANGLEUNIT[\"degree\",0.0174532925199433]],AXIS[\"longitude\",east,ORDER[2],ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4326]]],ABRIDGEDTRANSFORMATION[\"Transformation from unknown to WGS84\",METHOD[\"Position Vector transformation (geog2D domain)\",ID[\"EPSG\",9606]],PARAMETER[\"X-axis translation\",588.85,ID[\"EPSG\",8605]],PARAMETER[\"Y-axis translation\",-162.55,ID[\"EPSG\",8606]],PARAMETER[\"Z-axis translation\",580.45,ID[\"EPSG\",8607]],PARAMETER[\"X-axis rotation\",-14.002,ID[\"EPSG\",8608]],PARAMETER[\"Y-axis rotation\",-6.35,ID[\"EPSG\",8609]],PARAMETER[\"Z-axis rotation\",-16.231,ID[\"EPSG\",8610]],PARAMETER[\"Scale difference\",1,ID[\"EPSG\",8611]]]]",
+      "to_eov_operation": null,
+      "verified": false,
+      "transformable_to_eov": true,
+      "area_of_use": {
+        "type": "bbox",
+        "west": 21.5,
+        "south": 45.2,
+        "east": 27.5,
+        "north": 48.3
+      },
+      "geographic_priority": {
+        "preferred_area": {
+          "type": "bbox",
+          "west": 21.5,
+          "south": 45.2,
+          "east": 27.5,
+          "north": 48.3
+        },
+        "exclusive": true,
+        "weight": 1.0,
+        "description": "Erdély."
+      },
+      "historical_period": {
+        "original_survey_from": 1860,
+        "original_survey_to": 1900,
+        "continued_use_to": 1950
+      },
+      "typical_map_types": [
+        "cadastral"
+      ],
+      "typical_scales": [
+        "1:2880"
+      ],
+      "typical_period": "1860-as évektől; az 1940-es évek észak-erdélyi térképezésében újra használt",
+      "aliases": [
+        "Kesztej-hegyi sztereografikus"
+      ],
+      "source_references": [
+        "Timár G. et al.: Parametrization of the Hungarian Stereographic Map Sheets. Adv. Cartogr. GIScience ICA 4:13, 2023. https://ica-adv.copernicus.org/articles/4/13/2023/"
+      ],
+      "parameter_provenance": [
+        "Alappont: Kesztej-hegy, φ0 = 46°33'06,4273\", λ0 = 24°23'34,9350\" Greenwichtől — ICA Adv. 4:13 (2023).",
+        "k0 = 1; x0 = y0 = 600 000 m. Ellipszoid: Bessel 1841.",
+        "Dátumátszámítás: 588.85, -162.55, 580.45, -14.002, -6.350, -16.231, 0 (a lépték adathiány miatt nullára rögzítve)."
+      ],
+      "warnings": [
+        "A dátum paraméterei egyetlen ellenőrző pontból származnak, a közölt pontosság kb. 15 m; ezért verified = false.",
+        "Mai magyarországi települést ábrázoló térképnél területileg általában nem indokolt."
+      ],
+      "notes": "A vetületi paraméterek jól alátámasztottak, a dátum paraméterei gyengék.",
+      "is_null_model": false
+    },
+    {
+      "id": "ivanic_cassini",
+      "short_name": "IVA",
+      "name_hu": "Ivanicsi (Kloštar Ivanić) rendszer – vetület nélküli / Cassini",
+      "name_en": "Kloštar Ivanić system (projectionless / Cassini)",
+      "category": "hungarian_cadastral",
+      "candidate_type": "projected_crs",
+      "enabled_by_default": false,
+      "priority": 25,
+      "definition_type": "WKT2_2019",
+      "definition": "",
+      "bound_crs_definition": null,
+      "to_eov_operation": null,
+      "verified": false,
+      "transformable_to_eov": false,
+      "area_of_use": {
+        "type": "bbox",
+        "west": 14.5,
+        "south": 44.5,
+        "east": 19.5,
+        "north": 46.6
+      },
+      "geographic_priority": {
+        "preferred_area": {
+          "type": "bbox",
+          "west": 14.5,
+          "south": 44.5,
+          "east": 19.5,
+          "north": 46.6
+        },
+        "exclusive": true,
+        "weight": 1.0,
+        "description": "Horvát–Szlavónország, a volt Határőrvidék és a Muraköz."
+      },
+      "historical_period": {
+        "original_survey_from": 1855,
+        "original_survey_to": 1900,
+        "continued_use_to": 1950
+      },
+      "typical_map_types": [
+        "cadastral"
+      ],
+      "typical_scales": [
+        "1:2880"
+      ],
+      "typical_period": "1855–1863-tól",
+      "aliases": [
+        "ivanicsi rendszer",
+        "Klostar Ivanic"
+      ],
+      "source_references": [
+        "Timár G. (2024): A mai Magyarország kataszteri térképei az ivanicsi rendszerben. Catastrum 11(2): 39–46. https://real.mtak.hu/233154/",
+        "Timár G., Markovinović D., Kovács B. (2006): Az ivanicsi (ivanići) rendszer paraméterezése a térinformatikai alkalmazásokban. Geodézia és Kartográfia 58(8): 27–31."
+      ],
+      "parameter_provenance": [
+        "FONTOS: ez NEM sztereografikus rendszer, hanem „vetület nélküli”, azaz Cassini-vetületű, a Kloštar Ivanić-i kolostortorony kezdőponttal.",
+        "A kezdőpont koordinátáira talált másodlagos forrás hosszúsági értéke ellentmondásos, ezért nem került be a katalógusba."
+      ],
+      "warnings": [
+        "A CRS-definíció szándékosan üres."
+      ],
+      "notes": "A mai Magyarország területéből csak néhány tíz km² esik ide.",
+      "is_null_model": false
+    }
+  ]
+}

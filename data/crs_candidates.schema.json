@@ -1,0 +1,186 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.org/hccd/crs_candidates.schema.json",
+  "title": "Hungarian Cadastral CRS Detector – jelöltkatalógus séma (2. verzió)",
+  "description": "A 2. verzió visszafelé kompatibilis az 1. verzióval: minden új mező opcionális, és a régi 'to_eov_pipeline' / 'source_reference' mezőnevek továbbra is elfogadottak.",
+  "type": "object",
+  "required": ["candidates"],
+  "properties": {
+    "schema": { "type": "string" },
+    "schema_version": { "type": "integer", "minimum": 1, "maximum": 2 },
+    "description": { "type": "string" },
+    "candidates": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/candidate" }
+    }
+  },
+  "definitions": {
+    "candidate": {
+      "type": "object",
+      "required": ["id", "name_hu", "definition_type", "definition", "verified"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_.-]+$",
+          "description": "Egyedi, gépi azonosító."
+        },
+        "name_hu": { "type": "string", "minLength": 1 },
+        "name_en": { "type": "string" },
+        "short_name": {
+          "type": "string",
+          "description": "Rövidítés a felülethez és a rangsortáblához (STG, HÉR, HKR, HDR, BÖV, EOV, VTN…)."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "hungarian_cadastral",
+            "budapest_local",
+            "topographic_military",
+            "modern_utm",
+            "local_unknown",
+            "user_defined"
+          ],
+          "description": "Funkcionális csoport; ez adja a felületi csoportosítást. Hiányában a plugin a 'candidate_type' alapján következtet."
+        },
+        "candidate_type": {
+          "type": "string",
+          "enum": [
+            "projected_crs",
+            "local_null_model",
+            "topographic_crs",
+            "modern_crs",
+            "user_defined"
+          ],
+          "description": "A jelölt jellege. A 'local_null_model' NEM valódi CRS."
+        },
+        "enabled_by_default": { "type": "boolean", "default": true },
+        "priority": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000,
+          "default": 50,
+          "description": "Alap felületi prioritás (nagyobb = előrébb). SOHA nem befolyásolja a statisztikai rangsort."
+        },
+        "definition_type": {
+          "type": "string",
+          "enum": ["WKT2_2019", "WKT1", "PROJJSON", "PROJ", "EPSG", "NONE"]
+        },
+        "definition": {
+          "type": "string",
+          "description": "A CRS definíciója. Üres string = a definíció szándékosan hiányzik (nem ellenőrzött paraméterek helyett)."
+        },
+        "bound_crs_definition": { "type": ["string", "null"] },
+        "to_eov_operation": {
+          "type": ["string", "null"],
+          "description": "Opcionális, explicit PROJ-pipeline a jelölt CRS -> EPSG:23700 művelethez. A séma 1. verziójában a neve 'to_eov_pipeline' volt; mindkettő elfogadott."
+        },
+        "to_eov_pipeline": {
+          "type": ["string", "null"],
+          "description": "ELAVULT alias a 'to_eov_operation' mezőre (séma 1. verzió)."
+        },
+        "verified": {
+          "type": "boolean",
+          "description": "Csak akkor true, ha minden vetületi és dátumparaméter hiteles, hivatkozott geodéziai forrásból származik."
+        },
+        "transformable_to_eov": {
+          "type": "boolean",
+          "default": true,
+          "description": "Végezhető-e belőle geodéziai CRS -> EOV koordinátaművelet. A 'local_null_model' típusnál kötelezően false."
+        },
+        "area_of_use": { "$ref": "#/definitions/area_of_use" },
+        "geographic_priority": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "description": "Földrajzi prioritás. NEM kizárási feltétel: az 'exclusive' csak azt jelenti, hogy a jelölt a területen kívül alapértelmezés szerint kikapcsolva indul.",
+          "properties": {
+            "preferred_area": { "$ref": "#/definitions/area_of_use" },
+            "exclusive": { "type": "boolean", "default": false },
+            "weight": { "type": "number", "minimum": 0 },
+            "description": { "type": "string" }
+          }
+        },
+        "historical_period": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "description": "A 'continued_use_to' azt fejezi ki, meddig vezették tovább a rendszerben készült szelvényeket – ez jóval későbbi lehet a felmérés végénél. Üres 'continued_use_to' + megadott 'original_survey_from' = ma is használatban.",
+          "properties": {
+            "original_survey_from": { "type": ["integer", "null"] },
+            "original_survey_to": { "type": ["integer", "null"] },
+            "continued_use_to": { "type": ["integer", "null"] }
+          }
+        },
+        "typical_map_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["cadastral", "topographic", "military", "urban_survey", "other"]
+          }
+        },
+        "typical_scales": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Például '1:2880'. A prioritáshoz használjuk, nem kizáráshoz."
+        },
+        "typical_period": { "type": "string" },
+        "aliases": { "type": "array", "items": { "type": "string" } },
+        "source_references": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Hivatkozott források. A séma 1. verziójának egyelemű 'source_reference' mezője is elfogadott."
+        },
+        "source_reference": {
+          "type": "string",
+          "description": "ELAVULT alias a 'source_references' mezőre (séma 1. verzió)."
+        },
+        "parameter_provenance": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Paraméterenkénti forrásmegjelölés. Új bejegyzésnél kötelezően kitöltendő."
+        },
+        "warnings": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "A felületen és a jelentésben megjelenő állandó figyelmeztetések."
+        },
+        "notes": { "type": "string" },
+        "is_null_model": { "type": "boolean", "default": false },
+        "null_model_fit": {
+          "type": "string",
+          "enum": ["similarity", "affine"],
+          "default": "affine",
+          "description": "Csak nullmodellnél: melyik illesztési modell a jelölt elsődleges modellje. A VTN 'similarity', a diagnosztikai helyi modell 'affine'."
+        },
+        "reconstruction_hint": {
+          "type": ["object", "null"],
+          "additionalProperties": true,
+          "description": "A hiányzó paraméterek rekonstrukciójához szükséges, dokumentált konstrukciós adatok.",
+          "properties": {
+            "method": { "type": "string" },
+            "gauss_sphere_radius_m": { "type": "number" },
+            "spherical_origin_latitude": { "type": "string" },
+            "ellipsoid": { "type": "string" },
+            "datum": { "type": "string" },
+            "longitude_of_origin_greenwich_deg": { "type": "number" },
+            "scale_factor": { "type": "number" },
+            "false_easting": { "type": "number" },
+            "false_northing": { "type": "number" },
+            "zone_of_use": { "type": "string" },
+            "note": { "type": "string" }
+          }
+        }
+      }
+    },
+    "area_of_use": {
+      "type": ["object", "null"],
+      "properties": {
+        "type": { "type": "string", "enum": ["bbox"] },
+        "west": { "type": ["number", "null"], "minimum": -180, "maximum": 180 },
+        "south": { "type": ["number", "null"], "minimum": -90, "maximum": 90 },
+        "east": { "type": ["number", "null"], "minimum": -180, "maximum": 180 },
+        "north": { "type": ["number", "null"], "minimum": -90, "maximum": 90 }
+      },
+      "additionalProperties": false
+    }
+  }
+}

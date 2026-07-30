@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>{{TITLE}}</title>
+<style>
+ :root{
+   --bg:#ffffff; --fg:#1f2933; --muted:#5b6572; --line:#dde2e8;
+   --accent:#2f6fb2; --warn:#b25b1e; --bad:#a83232; --good:#3d7a4a;
+   --panel:#f6f8fa;
+ }
+ *{box-sizing:border-box}
+ body{margin:0;padding:0 0 60px;background:var(--bg);color:var(--fg);
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+      font-size:14px;line-height:1.55}
+ header{background:var(--panel);border-bottom:1px solid var(--line);padding:24px 28px}
+ h1{margin:0 0 6px;font-size:22px}
+ h2{margin:34px 0 10px;font-size:17px;border-bottom:1px solid var(--line);padding-bottom:6px}
+ h3{margin:22px 0 8px;font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+ main{max-width:1180px;margin:0 auto;padding:0 28px}
+ table{border-collapse:collapse;width:100%;margin:10px 0 18px;font-size:13px}
+ th,td{border:1px solid var(--line);padding:6px 8px;text-align:right;vertical-align:top}
+ th{background:var(--panel);text-align:left;font-weight:600}
+ td.t,th.t{text-align:left}
+ tr.best td{background:#eaf2fb;font-weight:600}
+ .pill{display:inline-block;padding:2px 9px;border-radius:11px;font-size:12px;font-weight:600}
+ .pill.high{background:#e2f1e6;color:var(--good)}
+ .pill.medium{background:#fbf0dd;color:var(--warn)}
+ .pill.uncertain{background:#f1f2f4;color:var(--muted)}
+ .pill.failed{background:#f9e4e4;color:var(--bad)}
+ .warn{background:#fdf5e8;border-left:4px solid var(--warn);padding:10px 14px;margin:8px 0}
+ .bad{background:#fbeaea;border-left:4px solid var(--bad);padding:10px 14px;margin:8px 0}
+ .info{background:var(--panel);border-left:4px solid var(--accent);padding:10px 14px;margin:8px 0}
+ ul{margin:6px 0 12px;padding-left:22px}
+ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+ pre{background:var(--panel);border:1px solid var(--line);padding:10px;overflow-x:auto;white-space:pre-wrap;word-break:break-all}
+ .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+ .card{border:1px solid var(--line);border-radius:6px;padding:12px 14px;background:#fff}
+ .card b{display:block;font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+ .card span{font-size:19px;font-weight:600}
+ figure{margin:14px 0}
+ figcaption{color:var(--muted);font-size:12px;margin-top:4px}
+ footer{max-width:1180px;margin:40px auto 0;padding:16px 28px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+ @media print{header{background:#fff}}
+</style>
+</head>
+<body>
+<header>
+  <h1>{{TITLE}}</h1>
+  <div>{{PROJECT_NAME}} &middot; {{CREATED_AT}}</div>
+  <div style="color:var(--muted)">{{ENVIRONMENT_LINE}}</div>
+</header>
+<main>
+
+<h2>1. Összefoglalás</h2>
+<div class="grid">
+  <div class="card"><b>Kiválasztott vetület</b><span>{{SELECTED_NAME}}</span></div>
+  <div class="card"><b>Bizonyosság</b><span class="pill {{CONFIDENCE_CLASS}}">{{CONFIDENCE_LABEL}}</span></div>
+  <div class="card"><b>Ellenőrzési RMSE</b><span>{{BEST_CV_RMSE}}</span></div>
+  <div class="card"><b>Illesztőpontok</b><span>{{GCP_ACTIVE}} / {{GCP_TOTAL}}</span></div>
+</div>
+{{OVERRIDE_BLOCK}}
+{{WARNINGS_BLOCK}}
+
+<h2>2. A térkép metaadatai és térbeli környezete</h2>
+{{MAP_CONTEXT_TABLE}}
+
+<h2>2b. Bemeneti raszterek</h2>
+{{RASTER_TABLE}}
+
+<h2>3. Illesztőpontok és térbeli lefedettség</h2>
+{{COVERAGE_TABLE}}
+{{COVERAGE_WARNINGS}}
+
+<h2>4. Vizsgált vetületi jelöltek</h2>
+{{CANDIDATE_INFO_TABLE}}
+
+<h2>5. Teljes rangsor</h2>
+<p>Az elsődleges rangsorolási változó a robusztus, térbeli keresztvalidációs
+EOV-RMSE. Döntetlenhez közeli eredménynél a másodlagos szempontok döntenek
+(területi megfelelőség, P95, residual-trend, affin anizotrópia, nyírás,
+inlier-arány, bootstrap-stabilitás, ellenőrzött definíció).</p>
+{{RANKING_TABLE}}
+
+<h2>6. Diagramok</h2>
+{{CHARTS}}
+
+<h2>7. Illesztési paraméterek raszterenként</h2>
+{{PARAM_TABLE}}
+
+<h2>8. Maradékhiba-statisztikák</h2>
+{{RESIDUAL_TABLE}}
+
+<h2>9. Bootstrap-eredmény</h2>
+{{BOOTSTRAP_BLOCK}}
+
+<h2>10. Kizárt és megjelölt pontok</h2>
+{{EXCLUDED_TABLE}}
+
+<h2>11. Kimeneti állományok</h2>
+{{OUTPUT_TABLE}}
+
+<h2>12. Alkalmazott koordinátaműveletek és CRS-definíciók</h2>
+{{CRS_BLOCK}}
+
+<h2>13. Adatminőségi és jogi korlátozások</h2>
+<div class="warn">
+<ul>
+<li>A legkisebb matematikai hiba <b>nem</b> automatikusan történeti bizonyíték a vetület azonosságára.</li>
+<li>Hibás vagy időközben megváltozott térképi objektumok (telekhatárok, épületsarkok) torzíthatják az eredményt.</li>
+<li>Egy hibás történeti CRS-definíció jó GCP-illesztés mellett is hibás transzformációt adhat.</li>
+<li>A Thin Plate Spline szinte bármely térképet helyileg ráhúz a referenciaadatra, ezért TPS-eredmény soha nem használható a vetület azonosítására.</li>
+<li>A plugin nem helyettesíti a földmérési vagy ingatlan-nyilvántartási hitelesítést.</li>
+<li>A nem ellenőrzött (<code>verified: false</code>) jelöltekből készült kimenet geodéziai pontossága nem garantált.</li>
+</ul>
+</div>
+
+<h2>14. Futtatási napló</h2>
+<pre>{{LOG}}</pre>
+
+</main>
+<footer>
+Hungarian Cadastral CRS Detector (Kataszteri vetületfelismerő) {{PLUGIN_VERSION}} &middot;
+A jelentés gépi olvasható változata: <code>{{JSON_NAME}}</code>
+</footer>
+</body>
+</html>

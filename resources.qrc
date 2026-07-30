@@ -1,0 +1,6 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+  <qresource prefix="/plugins/hungarian_cadastral_crs_detector">
+    <file>icons/icon.svg</file>
+  </qresource>
+</RCC>

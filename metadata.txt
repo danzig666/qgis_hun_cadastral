@@ -1,0 +1,26 @@
+[general]
+name=Hungarian Cadastral CRS Detector
+qgisMinimumVersion=3.34
+qgisMaximumVersion=3.99
+description=Régi magyar kataszteri térképek vetületének felismerése és georeferálása EOV-illesztőpontok alapján
+description[hu]=Kataszteri vetületfelismerő – régi, szkennelt magyar kataszteri térképek valószínű eredeti vetületének statisztikai meghatározása, georeferálása és EOV-ba (EPSG:23700) történő átvetítése
+about=A plugin EOV-koordinátájú illesztőpontok alapján rangsorolja a lehetséges történeti magyar vetületi rendszereket (budapesti sztereografikus, marosvásárhelyi sztereografikus, HÉR/HKR/HDR hengervetületi rendszerek, EOV kontrolljelölt), robusztus Helmert- és affin illesztéssel, térbeli keresztvalidációval és bootstrap-bizonyossággal. Megfelelő bizonyosság esetén georeferálja a rasztert a kiválasztott történeti CRS-ben, majd valódi koordináta-transzformációval EOV-ba vetíti. Részletes HTML/JSON/CSV jelentést, residual GeoPackage-et és maradékhiba-rétegeket készít. Nem igényel SciPy, scikit-learn, OpenCV vagy pyproj csomagot; a QGIS-szel szállított PyQGIS, GDAL és NumPy elegendő.
+version=1.1.2
+author=Hungarian Cadastral CRS Detector fejlesztői
+email=hccd@example.org
+
+tracker=https://example.org/hccd/issues
+repository=https://example.org/hccd
+
+hasProcessingProvider=yes
+tags=raster,georeferencing,crs,projection,cadastre,hungary,kataszter,vetület,EOV,STG,BÖV,HÉR,HKR,HDR,VTN,Gauss-Krüger,UTM,historical maps
+homepage=https://example.org/hccd
+category=Raster
+icon=icons/icon.svg
+experimental=False
+deprecated=False
+supportsQt6=True
+plugin_dependencies=
+
+changelog=1.1.0 - Vetületi katalógus és kiválasztási logika bővítése: funkcionális csoportok (kataszteri, budapesti, helyi, topográfiai, modern UTM), STG és BÖV külön jelöltként, VTN helyi nullmodell, zónánkénti Gauss-Krüger és UTM bejegyzések, földrajzi és térképtípus-alapú priorizálás, négy kimeneti stratégia, séma v2 és projektmigráció.
+    1.0.0 - Első nyilvános kiadás. Vetületfelismerő mag, robusztus illesztés, térbeli keresztvalidáció, bootstrap-bizonyosság, georeferálás és EOV-warp, Processing-provider, teljes magyar dokumentáció.
