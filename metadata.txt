@@ -6,15 +6,15 @@ description=Régi magyar kataszteri térképek vetületének felismerése és ge
 description[hu]=Kataszteri vetületfelismerő – régi, szkennelt magyar kataszteri térképek valószínű eredeti vetületének statisztikai meghatározása, georeferálása és EOV-ba (EPSG:23700) történő átvetítése
 about=A plugin EOV-koordinátájú illesztőpontok alapján rangsorolja a lehetséges történeti magyar vetületi rendszereket (budapesti sztereografikus, marosvásárhelyi sztereografikus, HÉR/HKR/HDR hengervetületi rendszerek, EOV kontrolljelölt), robusztus Helmert- és affin illesztéssel, térbeli keresztvalidációval és bootstrap-bizonyossággal. Megfelelő bizonyosság esetén georeferálja a rasztert a kiválasztott történeti CRS-ben, majd valódi koordináta-transzformációval EOV-ba vetíti. Részletes HTML/JSON/CSV jelentést, residual GeoPackage-et és maradékhiba-rétegeket készít. Nem igényel SciPy, scikit-learn, OpenCV vagy pyproj csomagot; a QGIS-szel szállított PyQGIS, GDAL és NumPy elegendő.
 version=1.1.2
-author=Hungarian Cadastral CRS Detector fejlesztői
-email=hccd@example.org
+author=Ábel Kőszeghy
+email=abelke@gmail.com
 
-tracker=https://example.org/hccd/issues
-repository=https://example.org/hccd
+tracker=https://github.com/danzig666/qgis_hun_cadastral/issues
+repository=https://github.com/danzig666/qgis_hun_cadastral
 
 hasProcessingProvider=yes
 tags=raster,georeferencing,crs,projection,cadastre,hungary,kataszter,vetület,EOV,STG,BÖV,HÉR,HKR,HDR,VTN,Gauss-Krüger,UTM,historical maps
-homepage=https://example.org/hccd
+homepage=https://github.com/danzig666/qgis_hun_cadastral
 category=Raster
 icon=icons/icon.svg
 experimental=False
