@@ -2,6 +2,21 @@
 
 A projekt a [Semantic Versioning](https://semver.org/lang/hu/) elveit követi.
 
+## [1.1.4] – 2026-12-25
+
+### Javítva
+
+- a NoData és átlátszóság nélküli, elforgatott szkennek nem kapnak fekete sarkokat, és a mozaikban nem takarják ki a szomszédos szelvényt; a rajz fekete vonalai változatlanok (az ilyen szkennek kimenete átlátszósági sávot kap)
+- a mezőben maradt kézi pixelméret a mozaikra akkor is érvényes volt, ha más felbontási mód volt kiválasztva
+- működik a „referenciaraszter pixelmérete” felbontás; a referenciaraszter az Exportálás lapon és a Processing-algoritmusokban választható ki
+- „eredeti” felbontásnál a méretbecslés 0 m pixelméretet mutatott
+- a „Nem ellenőrzött CRS-definíciók vizsgálata” kikapcsolásának nem volt hatása
+- a helyi affin nullmodell Helmert-illesztéssel került exportálásra
+- a polinomos és TPS kimenet illesztőpont-ellenőrzése a tényleges kimenetre vonatkozik
+- a saját vetületi jelöltek a projektfájlba is bekerülnek
+- érthető üzenet, ha a projekt a választott helyre nem menthető
+- pontok módosítása vagy raszter eltávolítása után az elavult elemzési eredmény már nem exportálható
+
 ## [1.1.3] – 2026-12-25
 
 ### Javítva

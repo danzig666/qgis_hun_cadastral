@@ -293,7 +293,7 @@ marad végleges fájlnév alatt.
 *   tükrözésvizsgálat be-/kikapcsolása;
 *   a bizonyossági küszöbök;
 *   az összetett pontszám komponenssúlyai;
-*   projekt mentése / betöltése (JSON).
+*   projekt mentése / betöltése (JSON), a saját jelöltekkel együtt.
 
 ---
 
@@ -407,7 +407,7 @@ felület és a jelentés is kiírja.
 | Beállítás | Megjegyzés |
 |---|---|
 | **Újramintavételezés** | vonalas, fekete-fehér kataszteri térképnél `near` vagy `bilinear`; szürkeskálás szkennél `bilinear`. A felület röviden elmagyarázza a különbséget. |
-| **Felbontás** | eredeti becsült talajfelbontás / automatikus négyzetes pixel / kézi pixelméret / referenciaraszter pixelmérete |
+| **Felbontás** | eredeti becsült talajfelbontás / automatikus négyzetes pixel / kézi pixelméret / referenciaraszter pixelmérete (a *Referenciaraszter* mezőben választott, méter alapú raszteré) |
 | **Formátum** | GeoTIFF (alapértelmezett, `TILED=YES`, `BIGTIFF=IF_SAFER`, veszteségmentes tömörítés), COG, GeoPackage raszter, VRT |
 | **Tömörítés** | DEFLATE / LZW / ZSTD / PACKBITS / NONE. **Veszteséges tömörítés (JPEG, WEBP) nem engedélyezett.** |
 | **Belső overviews** | gyorsabb megjelenítés |
@@ -444,6 +444,12 @@ történeti CRS-t soha nem ugorja át a plugin.
 Az export után a plugin **visszaméri** a kontroll- és ellenőrzőpontokat a
 kimeneti geotranszformáció alapján, és kiírja az így kapott RMSE-t és
 maximális hibát — ennek egyeznie kell a jelentésben szereplő értékekkel.
+Polinomos és TPS kimenetnél a visszamérés a ténylegesen torzított kimenetre
+vonatkozik; a TPS az illesztőpontokon pontosan átmegy, ott a közel nulla hiba
+nem a kimenet pontossága.
+
+Ha az elemzés után módosulnak az illesztőpontok vagy eltávolít egy rasztert, az
+eredmény csak új elemzés után exportálható.
 
 ### Mozaik
 

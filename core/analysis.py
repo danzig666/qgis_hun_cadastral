@@ -1118,8 +1118,14 @@ def choose_export_model(
     Alapértelmezés a Helmert; affinra váltunk, ha az affin ellenőrzési RMSE
     abszolút értékben legalább ``affine_advantage_threshold`` méterrel **és**
     relatívan legalább ``relative_threshold`` arányban jobb.  Ez az irányfüggő
-    szkennelési vagy papírtorzulás esete.
+    szkennelési vagy papírtorzulás esete.  A helyi affin nullmodell mindig
+    affin, mert az elemzés is azt értékelte.
     """
+    if (
+        candidate_result.is_null_model
+        and candidate_result.primary_model is FitModel.AFFINE
+    ):
+        return FitModel.AFFINE, "A helyi affin nullmodell illesztése affin."
     helmert = candidate_result.cv_rmse
     affine = candidate_result.cv_rmse_affine
     if not np.isfinite(affine):

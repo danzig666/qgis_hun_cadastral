@@ -37,7 +37,9 @@ from .raster_georeference import (
     gdal_driver_name,
     georeference_raster,
     output_extension,
+    reference_pixel_size as read_reference_pixel_size,
     suggest_pixel_size,
+    warped_gcp_positions,
 )
 from .raster_warp import WarpResult, build_mosaic, verify_gcp_accuracy, warp_to_eov
 
@@ -327,8 +329,8 @@ def run_export(
     extension = output_extension(settings.output_format)
 
     reference_pixel_size = None
-    if settings.resolution_mode == "reference" and settings.reference_raster:
-        reference_pixel_size = _reference_pixel_size(settings.reference_raster)
+    if settings.resolution_mode == "reference":
+        reference_pixel_size = read_reference_pixel_size(settings.reference_raster)
 
     used_bases = set()
     total = max(1, len(analyzer.rasters))
@@ -408,6 +410,12 @@ def run_export(
 
             if transform is not None and raster_gcps:
                 try:
+                    crs_positions = None
+                    if settings.warp_mode is not WarpMode.PROJECTION_FAITHFUL:
+                        crs_positions = warped_gcp_positions(
+                            raster_gcps, target_x, target_y, target_wkt,
+                            settings.warp_mode,
+                        )
                     outcome.verification[raster.raster_id] = verify_gcp_accuracy(
                         georef.output_path,
                         raster_gcps,
@@ -415,6 +423,7 @@ def run_export(
                         transform,
                         output_geotransform=georef.geotransform,
                         output_size=(georef.width, georef.height),
+                        crs_positions=crs_positions,
                     )
                 except Exception as exc:  # pragma: no cover
                     outcome.warnings.append(
@@ -479,6 +488,11 @@ def run_export(
             except Exception:  # pragma: no cover
                 pass
 
+    if settings.warp_mode is WarpMode.TPS and outcome.verification:
+        outcome.warnings.append(
+            "A TPS kimenet az illesztőpontokon pontosan átmegy, ezért a "
+            "visszamért hibájuk közel nulla. Ez nem a kimenet pontossága."
+        )
     if settings.build_mosaic and len(outcome.eov_outputs) > 1:
         outcome.mosaic = build_mosaic(
             [o.output_path for o in outcome.eov_outputs],
@@ -487,7 +501,10 @@ def run_export(
             ),
             output_format=settings.output_format,
             compression=settings.compression,
-            pixel_size=settings.manual_pixel_size,
+            pixel_size=(
+                settings.manual_pixel_size
+                if settings.resolution_mode == "manual" else reference_pixel_size
+            ),
             clip_extent=settings.clip_extent,
             priority=settings.raster_priority,
             resampling=settings.resampling,
@@ -499,17 +516,3 @@ def run_export(
             "A mozaikhoz legalább két EOV-kimenet szükséges."
         )
     return outcome
-
-
-def _reference_pixel_size(path: str) -> Optional[float]:
-    try:
-        from .gdal_utils import gdal_modules
-
-        gdal, _ogr, _osr = gdal_modules()
-        dataset = gdal.Open(path)
-        if dataset is None:
-            return None
-        gt = dataset.GetGeoTransform()
-        return abs(float(gt[1]))
-    except Exception:
-        return None

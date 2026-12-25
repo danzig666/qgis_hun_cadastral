@@ -38,6 +38,9 @@ __all__ = [
     "params_to_geotransform",
     "georeference_raster",
     "build_gcp_list",
+    "collar_mask_source",
+    "warped_gcp_positions",
+    "reference_pixel_size",
 ]
 
 
@@ -179,6 +182,51 @@ def build_gcp_list(
             )
         )
     return out
+
+
+def _gcp_transformer_options(warp_mode: WarpMode) -> List[str]:
+    if warp_mode is WarpMode.POLYNOMIAL2:
+        return ["METHOD=GCP_POLYNOMIAL", "MAX_GCP_ORDER=2"]
+    return ["METHOD=GCP_TPS"]
+
+
+def warped_gcp_positions(
+    gcps: Sequence[GcpPair],
+    target_x: Sequence[float],
+    target_y: Sequence[float],
+    target_crs_wkt: str,
+    warp_mode: WarpMode,
+) -> Tuple[List[float], List[float]]:
+    """Hová kerülnek az illesztőpontok a polinomos vagy TPS kimeneten.
+
+    A warp a cél -> forrás irányú függvényt használja, amely a másodfokú
+    polinomnál nem pontos inverze a forrás -> cél irányúnak, ezért a helyzetet
+    iterációval keressük meg.
+    """
+    from .gdal_utils import gdal_modules
+
+    gdal, _ogr, osr = gdal_modules()
+    srs = osr.SpatialReference()
+    srs.SetFromUserInput(target_crs_wkt)
+    dataset = gdal.GetDriverByName("MEM").Create("", 1, 1, 1)
+    dataset.SetGCPs(build_gcp_list(gcps, target_x, target_y), srs.ExportToWkt())
+    transformer = gdal.Transformer(dataset, None, _gcp_transformer_options(warp_mode))
+
+    def run(to_source: int, points: np.ndarray) -> np.ndarray:
+        out, _ok = transformer.TransformPoints(to_source, points.tolist())
+        return np.array([p[:2] for p in out], dtype=float)
+
+    pixels = np.array([[g.pixel, g.line] for g in gcps], dtype=float)
+    start = run(0, pixels)
+    position = start
+    for _ in range(100):
+        step = start - run(0, run(1, position))
+        position = position + step
+        if float(np.max(np.abs(step))) < 1e-4:
+            return position[:, 0].tolist(), position[:, 1].tolist()
+    raise RasterOutputError(
+        "a pontok helyzete a torzított kimeneten nem számítható ki"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -350,18 +398,17 @@ def georeference_raster(
         intermediate.SetGCPs(gcp_list, wkt)
         # A GCP-k mellől el kell távolítani az esetleges geotranszformációt
         intermediate.SetGeoTransform((0.0, 1.0, 0.0, 0.0, 0.0, 1.0))
+        transformer_options = _gcp_transformer_options(warp_mode)
         if warp_mode is WarpMode.POLYNOMIAL2:
             if len(gcp_list) < 6:
                 raise RasterOutputError(
                     "A másodfokú polinomos warphoz legalább 6 illesztőpont kell."
                 )
-            transformer_options = ["METHOD=GCP_POLYNOMIAL", "MAX_GCP_ORDER=2"]
             warnings.append(
                 "FIGYELEM: másodfokú polinomos, lokálisan korrigált kimenet készül. "
                 "Ez már nem tisztán vetülethű átszámítás."
             )
         else:
-            transformer_options = ["METHOD=GCP_TPS"]
             warnings.append(
                 "FIGYELEM: Thin Plate Spline (gumilemez) kimenet készül. Ez HELYI "
                 "DEFORMÁCIÓ, nem vetületi transzformáció, és nem használható "
@@ -396,8 +443,11 @@ def georeference_raster(
     if nodata is not None:
         warp_options["srcNodata"] = nodata
         warp_options["dstNodata"] = nodata
-    elif _has_alpha(source, gdal):
-        warp_options["dstAlpha"] = True
+    else:
+        intermediate, collar, note = collar_mask_source(intermediate, output_format)
+        warp_options.update(collar)
+        if note:
+            warnings.append(note)
     callback = _apply_progress(feedback)
     if callback is not None:
         warp_options["callback"] = callback
@@ -461,6 +511,37 @@ def _has_alpha(dataset: Any, gdal: Any) -> bool:
     return False
 
 
+def collar_mask_source(
+    dataset: Any, output_format: str
+) -> Tuple[Any, Dict[str, Any], str]:
+    """NoData nélküli forrás előkészítése, hogy a warp üres sarkai átlátszóak legyenek.
+
+    A sarkokat alfasáv jelöli, nem 0 értékű NoData, mert az a rajz fekete
+    vonalait is átlátszóvá tenné.  Lebegőpontos rasztereknél az alfasávot a
+    GDAL nem veszi maszknak, ott a rajzban elő nem forduló NaN a NoData.
+    A visszatérés ``(adathalmaz, warp-beállítások, figyelmeztetés)``.
+    """
+    from .gdal_utils import gdal_modules
+
+    gdal, _ogr, _osr = gdal_modules()
+    if _has_alpha(dataset, gdal):
+        return dataset, {"dstAlpha": True}, ""
+    if dataset.GetRasterBand(1).DataType in (gdal.GDT_Float32, gdal.GDT_Float64):
+        return dataset, {"dstNodata": float("nan")}, ""
+    if gdal_driver_name(output_format) == "GPKG":
+        band = dataset.GetRasterBand(1)
+        if band.DataType != gdal.GDT_Byte or dataset.RasterCount not in (1, 3):
+            return dataset, {}, (
+                "Ehhez a rasztertípushoz a GeoPackage nem tud átlátszóságot "
+                "tárolni, ezért a kimenet üres sarkai feketék maradnak. "
+                "Átlátszó sarkokhoz válasszon GeoTIFF formátumot."
+            )
+        if band.GetColorTable() is not None:
+            # a GeoPackage a színpalettát alfasáv mellett nem őrzi meg
+            dataset = gdal.Translate("", dataset, format="MEM", rgbExpand="rgba")
+    return dataset, {"dstAlpha": True}, ""
+
+
 def estimate_ground_resolution(
     raster: RasterInput, params: TransformParams
 ) -> float:
@@ -469,6 +550,37 @@ def estimate_ground_resolution(
 
     decomposition = decompose_linear(params)
     return float(0.5 * (decomposition.scale_major + decomposition.scale_minor))
+
+
+def reference_pixel_size(path: Optional[str]) -> float:
+    """A referenciaraszter pixelmérete méterben."""
+    from .gdal_utils import gdal_modules
+
+    gdal, _ogr, osr = gdal_modules()
+    if not path:
+        raise RasterOutputError(
+            "A „referenciaraszter pixelmérete” felbontáshoz válasszon "
+            "referenciarasztert."
+        )
+    try:
+        dataset = gdal.Open(path, gdal.GA_ReadOnly)
+    except RuntimeError as exc:
+        raise RasterOutputError(
+            "A referenciaraszter nem nyitható meg: {0}".format(exc)
+        ) from exc
+    gt = dataset.GetGeoTransform(can_return_null=True)
+    size = math.hypot(gt[1], gt[4]) if gt else 0.0
+    if dataset.GetProjection():
+        srs = osr.SpatialReference()
+        srs.ImportFromWkt(dataset.GetProjection())
+        size = 0.0 if srs.IsGeographic() else size * srs.GetLinearUnits()
+    # 1 mm alatt a raszter fokban van megadva, csak a CRS-e hiányzik
+    if not math.isfinite(size) or size < 0.001:
+        raise RasterOutputError(
+            "A referenciaraszternek nincs méterben értelmezhető pixelmérete: "
+            "{0}".format(path)
+        )
+    return float(size)
 
 
 def suggest_pixel_size(

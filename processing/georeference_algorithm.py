@@ -11,6 +11,7 @@ from qgis.core import (
     QgsProcessingParameterEnum,
     QgsProcessingParameterNumber,
     QgsProcessingParameterRasterDestination,
+    QgsProcessingParameterRasterLayer,
     QgsProcessingParameterString,
     QgsProject,
 )
@@ -19,7 +20,12 @@ from ..compat import environment_info
 from ..core.analysis import Analyzer, choose_export_model
 from ..core.coordinate_ops import build_transform
 from ..core.models import FitModel, WarpMode
-from ..core.raster_georeference import RasterOutputError, georeference_raster, suggest_pixel_size
+from ..core.raster_georeference import (
+    RasterOutputError,
+    georeference_raster,
+    reference_pixel_size,
+    suggest_pixel_size,
+)
 from .base_algorithm import (
     FORMAT_CHOICES,
     HccdAlgorithmBase,
@@ -83,6 +89,14 @@ class GeoreferenceRasterAlgorithm(HccdAlgorithmBase):
                 "PIXEL_SIZE", "Kézi pixelméret (m)",
                 type=QgsProcessingParameterNumber.Double, defaultValue=0.0,
                 minValue=0.0, optional=True,
+            )
+        )
+        self.addParameter(
+            QgsProcessingParameterRasterLayer(
+                "REFERENCE_RASTER",
+                "Referenciaraszter (csak a „referenciaraszter pixelmérete” "
+                "felbontáshoz)",
+                optional=True,
             )
         )
         self.addParameter(
@@ -192,9 +206,14 @@ class GeoreferenceRasterAlgorithm(HccdAlgorithmBase):
             self.parameterAsEnum(parameters, "RESOLUTION_MODE", context)
         ]
         manual = self.parameterAsDouble(parameters, "PIXEL_SIZE", context)
-        pixel_size = suggest_pixel_size(
-            rasters[0], params, resolution_mode, manual or None, None
-        )
+        try:
+            pixel_size = suggest_pixel_size(
+                rasters[0], params, resolution_mode, manual or None,
+                reference_pixel_size(self.read_reference_raster(parameters, context))
+                if resolution_mode == "reference" else None,
+            )
+        except RasterOutputError as exc:
+            raise QgsProcessingException(str(exc)) from exc
         output_path = self.parameterAsOutputLayer(parameters, "OUTPUT", context)
         try:
             georef = georeference_raster(

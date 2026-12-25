@@ -19,6 +19,7 @@ from hungarian_cadastral_crs_detector.core.coordinate_ops import backend_name  #
 from hungarian_cadastral_crs_detector.core.crs_catalog import CrsCatalog  # noqa: E402
 from hungarian_cadastral_crs_detector.core.models import (  # noqa: E402
     AnalysisSettings,
+    CrsCandidate,
     ExportSettings,
     GcpPair,
     GcpRole,
@@ -31,6 +32,7 @@ from hungarian_cadastral_crs_detector.core.project_io import (  # noqa: E402
     import_gcps,
     read_gcp_csv,
     read_qgis_points_file,
+    split_catalog_changes,
     write_gcp_csv,
 )
 from hungarian_cadastral_crs_detector.core.report import write_reports  # noqa: E402
@@ -262,6 +264,63 @@ class ProjectTest(unittest.TestCase):
                 json.dump({"schema": "valami-mas/9"}, handle)
             with self.assertRaises(ProjectIOError):
                 Project.load(path)
+
+    def _catalog_with_changes(self):
+        catalog = CrsCatalog.load()
+        data = catalog.get("her").to_dict()
+        data.update(id="sajat", name_hu="Saját")
+        catalog.add(CrsCandidate.from_dict(data))
+        data = catalog.get("hkr").to_dict()
+        data["to_eov_operation"] = "+proj=noop"
+        catalog.add(CrsCandidate.from_dict(data), replace=True)
+        return catalog
+
+    def test_user_candidates_are_stored_in_the_project(self) -> None:
+        custom, external = split_catalog_changes(self._catalog_with_changes())
+        self.assertEqual({c.candidate_id for c in custom}, {"sajat", "hkr"})
+        self.assertEqual(external, [])
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "p.json")
+            Project(custom_candidates=custom).save(path)
+            loaded = Project.load(path)
+        self.assertEqual(loaded.custom_candidates, custom)
+        self.assertEqual(loaded.load_warnings, [])
+
+    def test_unchanged_catalog_stores_nothing(self) -> None:
+        self.assertEqual(split_catalog_changes(CrsCatalog.load()), ([], []))
+
+    def test_external_catalog_is_kept_as_fallback(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            catalog = self._catalog_with_changes()
+            catalog.save(os.path.join(folder, "katalogus.json"))
+            custom, external = split_catalog_changes(catalog)
+        self.assertEqual(custom, [])
+        self.assertEqual({c.candidate_id for c in external}, {"sajat", "hkr"})
+
+    def test_old_and_damaged_candidate_lists(self) -> None:
+        data = Project(project_name="régi").to_dict()
+        del data["custom_candidates"], data["catalog_candidates"]
+        old = Project.from_dict(data)
+        self.assertEqual((old.custom_candidates, old.load_warnings), ([], []))
+        data["custom_candidates"] = [{"name_hu": "azonosító nélkül"}]
+        damaged = Project.from_dict(data)
+        self.assertEqual(damaged.custom_candidates, [])
+        self.assertEqual(len(damaged.load_warnings), 1)
+
+    def test_unwritable_target_gives_clear_error(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            blocker = os.path.join(folder, "fajl")
+            with open(blocker, "w", encoding="utf-8") as handle:
+                handle.write("x")
+            with self.assertRaises(ProjectIOError) as caught:
+                Project().save(os.path.join(blocker, "p.json"))
+            self.assertIn("nem menthető", str(caught.exception))
+            # a cél egy mappa: az ideiglenes fájl sem maradhat ott
+            target = os.path.join(folder, "p.json")
+            os.mkdir(target)
+            with self.assertRaises(ProjectIOError):
+                Project().save(target)
+            self.assertEqual(sorted(os.listdir(folder)), ["fajl", "p.json"])
 
     def test_atomic_write_leaves_no_temp_file(self) -> None:
         with tempfile.TemporaryDirectory() as folder:

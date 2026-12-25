@@ -22,6 +22,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 from .models import EOV_AUTHID, ExportSettings, PLUGIN_VERSION
 from .raster_georeference import (
     RasterOutputError,
+    collar_mask_source,
     creation_options,
     gdal_driver_name,
     output_extension,
@@ -128,6 +129,7 @@ def warp_to_eov(
         options["outputBounds"] = tuple(float(v) for v in clip_extent)
     if coordinate_operation:
         options["coordinateOperation"] = coordinate_operation
+    warp_source = source
     nodata = None
     for band_index in range(1, source.RasterCount + 1):
         value = source.GetRasterBand(band_index).GetNoDataValue()
@@ -138,18 +140,16 @@ def warp_to_eov(
         options["srcNodata"] = nodata
         options["dstNodata"] = nodata
     else:
-        has_alpha = any(
-            source.GetRasterBand(i).GetColorInterpretation() == gdal.GCI_AlphaBand
-            for i in range(1, source.RasterCount + 1)
-        )
-        if has_alpha:
-            options["dstAlpha"] = True
+        warp_source, collar, note = collar_mask_source(source, output_format)
+        options.update(collar)
+        if note:
+            warnings.append(note)
     callback = _apply_progress(feedback)
     if callback is not None:
         options["callback"] = callback
 
     try:
-        result = gdal.Warp(tmp_path, source, **options)
+        result = gdal.Warp(tmp_path, warp_source, **options)
         if result is None:
             raise RasterOutputError("A GDAL warp nem adott vissza adathalmazt.")
         metadata = dict(source.GetMetadata() or {})
@@ -171,6 +171,7 @@ def warp_to_eov(
             result.BuildOverviews("AVERAGE", [2, 4, 8, 16])
         result.FlushCache()
         result = None
+        warp_source = None
         source = None
         if tmp_path != output_path:
             shutil.move(tmp_path, output_path)
@@ -310,6 +311,7 @@ def verify_gcp_accuracy(
     source_to_eov: Any,
     output_geotransform: Optional[Sequence[float]] = None,
     output_size: Optional[Tuple[int, int]] = None,
+    crs_positions: Optional[Tuple[Sequence[float], Sequence[float]]] = None,
 ) -> Dict[str, float]:
     """A kontroll- és ellenőrzőpontok független visszamérése a kimeneten.
 
@@ -323,6 +325,9 @@ def verify_gcp_accuracy(
     1. forrás pixel/sor -> történeti CRS koordináta (``source_params``);
     2. történeti CRS -> EOV (``source_to_eov``);
     3. összevetés a megadott EOV-koordinátákkal.
+
+    Polinomos és TPS kimenetnél nem a lineáris modell érvényes: ilyenkor a
+    pontok kimeneti helyzetét (történeti CRS-ben) a ``crs_positions`` adja meg.
 
     Ha megadja az ``output_geotransform`` és ``output_size`` értékeket, a
     függvény azt is megmondja, hogy a pontok hány százaléka esik ténylegesen
@@ -339,6 +344,8 @@ def verify_gcp_accuracy(
         ys.append(
             source_params.b0 + source_params.b1 * gcp.pixel + source_params.b2 * gcp.line
         )
+    if crs_positions is not None:
+        xs, ys = list(crs_positions[0]), list(crs_positions[1])
     ex, en, invalid = source_to_eov.target_to_eov(xs, ys)
     obs_e = np.array([g.eov_easting for g in gcps], dtype=float)
     obs_n = np.array([g.eov_northing for g in gcps], dtype=float)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import os
+from dataclasses import replace
 from typing import Any, Dict, List, Optional, Sequence
 
 from qgis.core import (
@@ -69,7 +70,13 @@ from ..core.recommendation import (
     evaluate_catalog,
     recommend_candidate_ids,
 )
-from ..core.project_io import Project, ProjectIOError, import_gcps, write_gcp_csv
+from ..core.project_io import (
+    Project,
+    ProjectIOError,
+    import_gcps,
+    split_catalog_changes,
+    write_gcp_csv,
+)
 from ..core.raster_georeference import RESAMPLING_LABELS_HU, estimate_output_size
 from ..core.report import write_reports
 from ..core.validation import assess_coverage, check_run_preconditions
@@ -91,6 +98,11 @@ WORKFLOW_STEPS = [
     "EOV-kimenet elkészült",
 ]
 
+STALE_MESSAGE = (
+    "Az elemzés óta módosultak az illesztőpontok vagy a raszterek, ezért a "
+    "korábbi eredmény nem exportálható. Futtassa újra az elemzést."
+)
+
 
 class HccdDockWidget(QtWidgets.QDockWidget):
     """A teljes munkafelület: hét lap, állapotjelző és folyamatjelző."""
@@ -103,6 +115,7 @@ class HccdDockWidget(QtWidgets.QDockWidget):
         self._rasters: List[RasterInput] = []
         self._analysis_result: Optional[AnalysisResult] = None
         self._analyzer: Optional[Analyzer] = None
+        self._analysis_inputs: Optional[Any] = None
         self._analysis_task: Optional[AnalysisTask] = None
         self._export_task: Optional[ExportTask] = None
         self._selected_candidate_id: Optional[str] = None
@@ -505,6 +518,16 @@ class HccdDockWidget(QtWidgets.QDockWidget):
         self.spin_pixel.setRange(0.0, 10000.0)
         self.spin_pixel.setDecimals(4)
         self.spin_pixel.setValue(0.0)
+        self.reference_edit = QtWidgets.QLineEdit()
+        self.btn_browse_reference = QtWidgets.QToolButton()
+        self.btn_browse_reference.setText("…")
+        reference_row = QtWidgets.QHBoxLayout()
+        reference_row.setContentsMargins(0, 0, 0, 0)
+        reference_row.addWidget(self.reference_edit, 1)
+        reference_row.addWidget(self.btn_browse_reference)
+        self.reference_widget = QtWidgets.QWidget()
+        self.reference_widget.setLayout(reference_row)
+        self.reference_widget.setEnabled(False)
         self.cmb_format = QtWidgets.QComboBox()
         self.cmb_format.addItems(["GTiff", "COG", "GPKG", "VRT"])
         self.cmb_compression = QtWidgets.QComboBox()
@@ -533,6 +556,7 @@ class HccdDockWidget(QtWidgets.QDockWidget):
         form.addRow("", self.resampling_hint)
         form.addRow("Felbontás:", self.cmb_resolution)
         form.addRow("Kézi pixelméret (m):", self.spin_pixel)
+        form.addRow("Referenciaraszter:", self.reference_widget)
         form.addRow("Formátum:", self.cmb_format)
         form.addRow("Tömörítés:", self.cmb_compression)
         form.addRow("", self.chk_overviews)
@@ -547,6 +571,12 @@ class HccdDockWidget(QtWidgets.QDockWidget):
         self.size_label = QtWidgets.QLabel("—")
         self.size_label.setWordWrap(True)
         layout.addWidget(self.size_label)
+
+        self.stale_label = QtWidgets.QLabel(STALE_MESSAGE)
+        self.stale_label.setWordWrap(True)
+        self.stale_label.setStyleSheet("color:#b25b1e;")
+        self.stale_label.setVisible(False)
+        layout.addWidget(self.stale_label)
 
         self.btn_export = QtWidgets.QPushButton("Georeferálás és EOV-export")
         self.btn_export.setMinimumHeight(32)
@@ -732,6 +762,7 @@ class HccdDockWidget(QtWidgets.QDockWidget):
             self.chk_geographic_prefilter, self.chk_allow_unverified,
         ):
             check.toggled.connect(lambda _v: self._refresh_relevances())
+        self.chk_allow_unverified.toggled.connect(lambda _v: self._update_state())
         self.btn_recommend.clicked.connect(self._apply_recommendation)
         self.btn_expand_all.clicked.connect(self.candidate_table.expandAll)
         self.btn_collapse_all.clicked.connect(self.candidate_table.collapseAll)
@@ -771,7 +802,12 @@ class HccdDockWidget(QtWidgets.QDockWidget):
 
         self.cmb_resampling.currentIndexChanged.connect(self._update_resampling_hint)
         self.cmb_resolution.currentIndexChanged.connect(self._update_size_estimate)
+        self.cmb_resolution.currentIndexChanged.connect(
+            lambda index: self.reference_widget.setEnabled(index == 3)
+        )
         self.spin_pixel.valueChanged.connect(lambda _v: self._update_size_estimate())
+        self.reference_edit.editingFinished.connect(self._update_size_estimate)
+        self.btn_browse_reference.clicked.connect(self._browse_reference)
         self.cmb_warp_mode.currentIndexChanged.connect(lambda _i: self._update_state())
         self.chk_approve_unverified.toggled.connect(lambda _v: self._update_state())
         self.chk_manual_override.toggled.connect(lambda _v: self._update_state())
@@ -1098,6 +1134,7 @@ class HccdDockWidget(QtWidgets.QDockWidget):
         top = self.gcp_model.index(row, 0)
         bottom = self.gcp_model.index(row, self.gcp_model.columnCount() - 1)
         self.gcp_model.dataChanged.emit(top, bottom)
+        self._update_export_button()
 
     def _on_raster_point_selected(self, gcp_id: str) -> None:
         self.raster_view.canvas.select_gcp(gcp_id)
@@ -1193,7 +1230,11 @@ class HccdDockWidget(QtWidgets.QDockWidget):
         )
         if not path:
             return
-        write_gcp_csv(self.gcp_model.gcps(), path)
+        try:
+            write_gcp_csv(self.gcp_model.gcps(), path)
+        except OSError as exc:
+            self._message("A fájl nem menthető: {0}".format(exc), "Critical")
+            return
         self._message("Mentve: {0}".format(path), "Success")
 
     def _copy_gcps(self) -> None:
@@ -1280,6 +1321,7 @@ class HccdDockWidget(QtWidgets.QDockWidget):
             enable_modern_utm=self.chk_group_utm.isChecked(),
             enable_local_null=self.chk_group_local.isChecked(),
         )
+        ids = [i for i in ids if self._may_run(self.catalog.get(i))]
         self.candidate_model.set_relevances(relevances)
         self.candidate_model.set_enabled_ids(ids)
         self.candidate_table.expandAll()
@@ -1292,6 +1334,18 @@ class HccdDockWidget(QtWidgets.QDockWidget):
             "Ajánlott jelöltek kiválasztva: {0}. A listát kézzel bármikor "
             "módosíthatja.".format(", ".join(names) or "nincs"),
             "Success",
+        )
+
+    def _may_run(self, candidate: Optional[CrsCandidate]) -> bool:
+        """Megengedik-e a beállítások a jelölt vizsgálatát.
+
+        A nullmodelleknek nincs ellenőrizhető definíciójuk, és viszonyítási
+        alapként mindig szükség van rájuk.
+        """
+        return candidate is not None and (
+            self.chk_allow_unverified.isChecked()
+            or candidate.verified
+            or candidate.is_null_model
         )
 
     def _show_candidate_details(self) -> None:
@@ -1555,7 +1609,11 @@ class HccdDockWidget(QtWidgets.QDockWidget):
         )
         if not path:
             return
-        self.catalog.save(path)
+        try:
+            self.catalog.save(path)
+        except OSError as exc:
+            self._message("A fájl nem menthető: {0}".format(exc), "Critical")
+            return
         self._message("Mentve: {0}".format(path), "Success")
 
     # ------------------------------------------------------------------
@@ -1635,13 +1693,21 @@ class HccdDockWidget(QtWidgets.QDockWidget):
             self._message("Az elemzés nem indítható.", "Warning")
             return
         settings = self._collect_settings()
-        candidates = self.candidate_model.enabled_candidates()
+        enabled = self.candidate_model.enabled_candidates()
+        candidates = [c for c in enabled if self._may_run(c)]
         self.log_view.clear()
+        for candidate in enabled:
+            if candidate not in candidates:
+                self.log_view.appendPlainText(
+                    "Kihagyva (nem ellenőrzött definíció): {0}".format(candidate.name)
+                )
         self._reset_analysis()
+        self._analysis_inputs = self._current_inputs()
 
         task = AnalysisTask(
             rasters=self._rasters,
-            gcps=self.gcp_model.gcps(),
+            # másolat, hogy a későbbi szerkesztés ne írja át az elemzett pontokat
+            gcps=[replace(g) for g in self.gcp_model.gcps()],
             candidates=candidates,
             settings=settings,
             transform_context=QgsProject.instance().transformContext(),
@@ -1663,9 +1729,31 @@ class HccdDockWidget(QtWidgets.QDockWidget):
         """A korábbi elemzés eredményének eldobása."""
         self._analysis_result = None
         self._analyzer = None
+        self._analysis_inputs = None
         self._auto_candidate_id = None
         self.results_widget.set_result(None)
         self.gcp_model.clear_residuals()
+
+    def _current_inputs(self) -> Any:
+        """A raszterek és az illesztésben részt vevő pontok pillanatnyi állapota."""
+        return (
+            {r.raster_id for r in self._rasters},
+            sorted(
+                (
+                    g.raster_id, g.pixel, g.line,
+                    g.eov_easting, g.eov_northing, g.user_weight,
+                )
+                for g in self.gcp_model.gcps() if g.enabled
+            ),
+        )
+
+    def _analysis_is_stale(self) -> bool:
+        """Igaz, ha az elemzés óta raszter tűnt el vagy a pontok módosultak."""
+        if self._analysis_inputs is None:
+            return False
+        rasters, points = self._analysis_inputs
+        current_rasters, current_points = self._current_inputs()
+        return points != current_points or not rasters <= current_rasters
 
     def _on_task_message(self, message: str, level: str) -> None:
         if self._shut_down:
@@ -1800,6 +1888,16 @@ class HccdDockWidget(QtWidgets.QDockWidget):
         key = self.cmb_resampling.currentData() or "bilinear"
         self.resampling_hint.setText(RESAMPLING_LABELS_HU.get(key, ""))
 
+    def _browse_reference(self) -> None:
+        path, _ = QtWidgets.QFileDialog.getOpenFileName(
+            self, "Referenciaraszter kiválasztása", self.reference_edit.text(),
+            "Raszterek (*.tif *.tiff *.jpg *.jpeg *.png *.jp2 *.ecw *.sid *.vrt);;"
+            "Minden fájl (*)",
+        )
+        if path:
+            self.reference_edit.setText(path)
+            self._update_size_estimate()
+
     def _collect_export_settings(self) -> ExportSettings:
         resolution = ["keep", "auto_square", "manual", "reference"][
             self.cmb_resolution.currentIndex()
@@ -1810,6 +1908,7 @@ class HccdDockWidget(QtWidgets.QDockWidget):
             resampling=self.cmb_resampling.currentData() or "bilinear",
             resolution_mode=resolution,
             manual_pixel_size=self.spin_pixel.value() or None,
+            reference_raster=self.reference_edit.text().strip() or None,
             output_format=self.cmb_format.currentText(),
             compression=self.cmb_compression.currentText(),
             build_overviews=self.chk_overviews.isChecked(),
@@ -1829,23 +1928,35 @@ class HccdDockWidget(QtWidgets.QDockWidget):
             self.size_label.setText("—")
             return
         settings = self._collect_export_settings()
+        from ..core.raster_georeference import (
+            RasterOutputError,
+            estimate_ground_resolution,
+            reference_pixel_size,
+            suggest_pixel_size,
+        )
+
+        reference = None
+        if settings.resolution_mode == "reference":
+            try:
+                reference = reference_pixel_size(settings.reference_raster)
+            except RasterOutputError as exc:
+                self.size_label.setText(str(exc))
+                return
         lines = []
         for raster in self._rasters:
             param = params.get(raster.raster_id)
             if param is None:
                 continue
             try:
-                from ..core.raster_georeference import suggest_pixel_size
-
                 pixel = suggest_pixel_size(
                     raster, param, settings.resolution_mode,
-                    settings.manual_pixel_size, None,
-                )
+                    settings.manual_pixel_size, reference,
+                ) or estimate_ground_resolution(raster, param)
                 width, height, raw = estimate_output_size(raster, param, pixel)
                 lines.append(
                     "{0}: {1} × {2} px, pixelméret {3:.4f} m, nyers méret "
                     "kb. {4:.1f} MB (tömörítve jellemzően lényegesen kevesebb)".format(
-                        raster.name, width, height, pixel or 0.0, raw / 1e6
+                        raster.name, width, height, pixel, raw / 1e6
                     )
                 )
             except Exception as exc:
@@ -1858,6 +1969,9 @@ class HccdDockWidget(QtWidgets.QDockWidget):
             return
         if not self._selected_candidate_id:
             self._message("Előbb válasszon vetületi jelöltet.", "Warning")
+            return
+        if self._analysis_is_stale():
+            self._message(STALE_MESSAGE, "Warning")
             return
         candidate = self.catalog.get(self._selected_candidate_id)
         if candidate is None:
@@ -1985,14 +2099,21 @@ class HccdDockWidget(QtWidgets.QDockWidget):
                 operations = {
                     self._selected_candidate_id: transform.operation_description
                 }
-        bundle = write_reports(
-            self._analysis_result,
-            self.candidate_model.enabled_candidates(),
-            output_dir,
-            base_name="vetuletfelismeres",
-            outputs=rows,
-            operations=operations,
-        )
+        try:
+            bundle = write_reports(
+                self._analysis_result,
+                (
+                    self._analyzer.candidates if self._analyzer is not None
+                    else self.candidate_model.enabled_candidates()
+                ),
+                output_dir,
+                base_name="vetuletfelismeres",
+                outputs=rows,
+                operations=operations,
+            )
+        except OSError as exc:
+            self._message("A jelentés nem menthető: {0}".format(exc), "Critical")
+            return
         self._message("Jelentés mentve: {0}".format(bundle.html_path), "Success")
 
     def _create_residual_layers(self) -> None:
@@ -2065,6 +2186,7 @@ class HccdDockWidget(QtWidgets.QDockWidget):
         )
         if not path:
             return
+        custom, external = split_catalog_changes(self.catalog)
         project = Project(
             project_name=os.path.splitext(os.path.basename(path))[0],
             rasters=self._rasters,
@@ -2076,8 +2198,14 @@ class HccdDockWidget(QtWidgets.QDockWidget):
             selected_candidate_id=self._selected_candidate_id,
             manual_override=self._manual_override,
             map_context=self._collect_map_context(),
+            custom_candidates=custom,
+            catalog_candidates=external,
         )
-        project.save(path)
+        try:
+            project.save(path)
+        except ProjectIOError as exc:
+            self._message(str(exc), "Critical")
+            return
         self._project_path = path
         self._message("Projekt mentve: {0}".format(path), "Success")
 
@@ -2099,12 +2227,7 @@ class HccdDockWidget(QtWidgets.QDockWidget):
         self._completed_steps = 0
         self._rasters = list(project.rasters)
         self.gcp_model.set_gcps(project.gcps)
-        if project.catalog_path and os.path.isfile(project.catalog_path):
-            try:
-                self.catalog = CrsCatalog.load(project.catalog_path)
-                self.candidate_model.set_catalog(self.catalog)
-            except CatalogError as exc:
-                log_message(str(exc), "Warning")
+        self._load_project_catalog(project)
         if project.enabled_candidates:
             self.candidate_model.set_enabled_ids(project.enabled_candidates)
         self._selected_candidate_id = project.selected_candidate_id
@@ -2123,6 +2246,27 @@ class HccdDockWidget(QtWidgets.QDockWidget):
                 + "\n\n".join(project.migration_warnings),
             )
         self._message("Projekt betöltve: {0}".format(path), "Success")
+        for warning in project.load_warnings:
+            self._message(warning, "Warning")
+
+    def _load_project_catalog(self, project: Project) -> None:
+        """A projekt katalógusa a projektben tárolt saját jelöltekkel együtt."""
+        extra = list(project.custom_candidates)
+        catalog = None
+        if project.catalog_path and os.path.isfile(project.catalog_path):
+            try:
+                catalog = CrsCatalog.load(project.catalog_path)
+            except CatalogError as exc:
+                log_message(str(exc), "Warning")
+        if catalog is None:
+            # a katalógusfájl nincs meg (pl. másik gépen): a megnyitott katalógust
+            # a projektben tárolt másolat egészíti ki
+            extra = list(project.catalog_candidates) + extra
+            catalog = self.catalog
+        for candidate in extra:
+            catalog.add(candidate, replace=True)
+        self.catalog = catalog
+        self.candidate_model.set_catalog(self.catalog)
 
     def _apply_settings(self, settings: AnalysisSettings) -> None:
         """A projektben tárolt elemzési beállítások visszatöltése a felületre."""
@@ -2195,6 +2339,7 @@ class HccdDockWidget(QtWidgets.QDockWidget):
         if settings.resolution_mode in modes:
             self.cmb_resolution.setCurrentIndex(modes.index(settings.resolution_mode))
         self.spin_pixel.setValue(settings.manual_pixel_size or 0.0)
+        self.reference_edit.setText(settings.reference_raster or "")
         self.cmb_format.setCurrentText(settings.output_format)
         self.cmb_compression.setCurrentText(settings.compression)
         self.chk_overviews.setChecked(settings.build_overviews)
@@ -2220,7 +2365,10 @@ class HccdDockWidget(QtWidgets.QDockWidget):
         return check_run_preconditions(
             self._rasters,
             self.gcp_model.gcps(),
-            self.candidate_model.enabled_ids(),
+            [
+                c.candidate_id for c in self.candidate_model.enabled_candidates()
+                if self._may_run(c)
+            ],
             self.output_dir_edit.text() or None,
             FitModel.SIMILARITY,
         )
@@ -2256,7 +2404,12 @@ class HccdDockWidget(QtWidgets.QDockWidget):
             mark = "✔" if index <= self._completed_steps else "○"
             marks.append("{0} {1}. {2}".format(mark, index, label))
         self.step_label.setText("   ".join(marks))
+        self._update_export_button()
 
+    def _update_export_button(self) -> None:
+        running = self._analysis_task is not None or self._export_task is not None
+        stale = self._analysis_result is not None and self._analysis_is_stale()
+        self.stale_label.setVisible(stale)
         can_export = (
             self._analysis_result is not None
             and self._selected_candidate_id is not None
@@ -2271,7 +2424,7 @@ class HccdDockWidget(QtWidgets.QDockWidget):
                 self._analysis_result.candidate(candidate.candidate_id),
                 settings, manual,
             )
-        self.btn_export.setEnabled(bool(can_export) and not running)
+        self.btn_export.setEnabled(bool(can_export) and not running and not stale)
 
     def _message(self, text: str, level: str = "Info") -> None:
         log_message(text, level)

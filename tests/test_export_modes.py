@@ -34,6 +34,7 @@ from hungarian_cadastral_crs_detector.core.models import (  # noqa: E402
     Confidence,
     ExportMode,
     ExportSettings,
+    FitModel,
     GcpPair,
     NULL_MODEL_ID,
     PROJECT_SCHEMA_VERSION,
@@ -44,6 +45,11 @@ from hungarian_cadastral_crs_detector.core.project_io import (  # noqa: E402
     Project,
     backup_path_for,
     migrate_project_dict,
+)
+from hungarian_cadastral_crs_detector.core.raster_georeference import (  # noqa: E402
+    RasterOutputError,
+    build_gcp_list,
+    warped_gcp_positions,
 )
 from hungarian_cadastral_crs_detector.tests.synthetic_data import make_scenario  # noqa: E402
 
@@ -326,6 +332,210 @@ class ExportExecutionTest(unittest.TestCase):
                 dataset = gdal.Open(outcome.mosaic.output_path)
                 self.assertGreater(int(dataset.GetRasterBand(1).ReadAsArray().max()), 0)
                 dataset = None
+
+    def _two_plain_sheets(self, palette=False):
+        """Két, egymás melletti elforgatott szelvény NoData és alfa nélkül.
+
+        Az illesztőpontok helyén fekete (0) négyzet van a 180-as papíron.
+        """
+        from osgeo import gdal
+
+        scenario = make_scenario(
+            "eov", n_points=32, n_rasters=2, extent_m=20000.0,
+            scale_m_per_px=60.0, noise_m=0.0,
+        )
+        rasters = []
+        folder = tempfile.mkdtemp(dir=self.folder)
+        for raster in scenario.rasters:
+            path = os.path.join(folder, raster.raster_id + ".tif")
+            data = np.full((raster.height, raster.width), 180, dtype=np.uint8)
+            for g in scenario.gcps:
+                if g.raster_id == raster.raster_id:
+                    row, col = int(g.line), int(g.pixel)
+                    data[row - 4:row + 5, col - 4:col + 5] = 0
+            dataset = gdal.GetDriverByName("GTiff").Create(
+                path, raster.width, raster.height, 1, gdal.GDT_Byte
+            )
+            if palette:
+                table = gdal.ColorTable()
+                table.SetColorEntry(0, (10, 20, 30, 255))
+                table.SetColorEntry(180, (250, 240, 230, 255))
+                dataset.GetRasterBand(1).SetColorTable(table)
+            dataset.GetRasterBand(1).WriteArray(data)
+            dataset = None
+            rasters.append(RasterInput(
+                raster.raster_id, path, raster.width, raster.height,
+                display_name=raster.raster_id, band_count=1,
+            ))
+        return rasters, scenario.gcps
+
+    def _export_sheets(self, rasters, gcps, candidate_id="eov", **kwargs):
+        candidate = self.catalog.get(candidate_id)
+        analyzer = Analyzer(
+            rasters, gcps, [candidate], AnalysisSettings(bootstrap_enabled=False)
+        )
+        result = analyzer.run()
+        kwargs.setdefault("resampling", "near")
+        return result, run_export(
+            analyzer, result, candidate,
+            ExportSettings(output_dir=self.folder, build_overviews=False, **kwargs),
+            manual_override=True,
+        )
+
+    @staticmethod
+    def _value_at(path, gcp, band=1):
+        from osgeo import gdal
+
+        dataset = gdal.Open(path)
+        gt = dataset.GetGeoTransform()
+        col = int((gcp.eov_easting - gt[0]) / gt[1])
+        row = int((gcp.eov_northing - gt[3]) / gt[5])
+        source = dataset.GetRasterBand(band)
+        return (
+            int(source.ReadAsArray(col, row, 1, 1)[0, 0]),
+            int(source.GetMaskBand().ReadAsArray(col, row, 1, 1)[0, 0]),
+        )
+
+    def test_empty_corners_are_transparent_but_black_lines_are_not(self) -> None:
+        from osgeo import gdal
+
+        for palette in (False, True):
+            for output_format in ("GTiff", "GPKG", "VRT"):
+                with self.subTest(output_format=output_format, palette=palette):
+                    rasters, gcps = self._two_plain_sheets(palette=palette)
+                    _result, outcome = self._export_sheets(
+                        rasters, gcps, output_format=output_format, build_mosaic=True
+                    )
+                    for output, raster in zip(outcome.eov_outputs, rasters):
+                        dataset = gdal.Open(output.output_path)
+                        mask = dataset.GetRasterBand(1).GetMaskBand().ReadAsArray()
+                        dataset = None
+                        self.assertEqual(int(mask[1, 1]), 0)
+                        for g in gcps:
+                            if g.raster_id != raster.raster_id:
+                                continue
+                            value, opaque = self._value_at(output.output_path, g)
+                            self.assertEqual(opaque, 255, g.gcp_id)
+                            self.assertLess(value, 50, g.gcp_id)
+
+    def test_mosaic_is_not_covered_by_the_neighbours_corner(self) -> None:
+        rasters, gcps = self._two_plain_sheets()
+        _result, outcome = self._export_sheets(rasters, gcps, build_mosaic=True)
+        first, second = [o.output_path for o in outcome.eov_outputs]
+        from osgeo import gdal
+
+        dataset = gdal.Open(second)
+        gt = dataset.GetGeoTransform()
+        mask = dataset.GetRasterBand(1).GetMaskBand().ReadAsArray()
+        dataset = None
+        checked = 0
+        # a második szelvény üres sarkai alatt az első szelvény papírja látszik
+        for row, col in np.argwhere(mask == 0)[::97]:
+            point = GcpPair(
+                "x", "x", 0.0, 0.0,
+                gt[0] + (col + 0.5) * gt[1], gt[3] + (row + 0.5) * gt[5],
+            )
+            try:
+                value, opaque = self._value_at(first, point)
+            except Exception:
+                continue  # az első szelvény kiterjedésén kívül
+            if opaque == 255 and value == 180:
+                checked += 1
+                self.assertNotEqual(
+                    self._value_at(outcome.mosaic.output_path, point)[1], 0
+                )
+        self.assertGreater(checked, 5)
+
+    def test_leftover_manual_pixel_size_is_ignored(self) -> None:
+        rasters, gcps = self._two_plain_sheets()
+        for mode, expected in (("auto_square", 60.0), ("manual", 150.0)):
+            with self.subTest(mode=mode):
+                _result, outcome = self._export_sheets(
+                    rasters, gcps, build_mosaic=True,
+                    resolution_mode=mode, manual_pixel_size=150.0,
+                )
+                self.assertAlmostEqual(
+                    outcome.mosaic.pixel_size[0], expected, delta=0.5
+                )
+
+    def test_reference_raster_sets_the_pixel_size(self) -> None:
+        from osgeo import gdal, osr
+
+        rasters, gcps = self._two_plain_sheets()
+
+        def reference(epsg, size):
+            path = os.path.join(self.folder, "ref_{0}.tif".format(epsg))
+            srs = osr.SpatialReference()
+            srs.ImportFromEPSG(epsg)
+            dataset = gdal.GetDriverByName("GTiff").Create(path, 4, 4, 1)
+            dataset.SetProjection(srs.ExportToWkt())
+            dataset.SetGeoTransform((19.0, size, 0.0, 47.0, 0.0, -size))
+            dataset = None
+            return path
+
+        _result, outcome = self._export_sheets(
+            rasters, gcps, build_mosaic=True, resolution_mode="reference",
+            reference_raster=reference(23700, 75.0),
+        )
+        for output in outcome.eov_outputs + [outcome.mosaic]:
+            self.assertAlmostEqual(output.pixel_size[0], 75.0, places=6)
+        # fokban megadott vagy hiányzó referencia nem használható
+        for path in (reference(4326, 0.5), None, os.path.join(self.folder, "nincs.tif")):
+            with self.assertRaises(RasterOutputError):
+                self._export_sheets(
+                    rasters, gcps, resolution_mode="reference", reference_raster=path
+                )
+
+    def test_affine_null_model_is_exported_with_affine_fit(self) -> None:
+        rasters, gcps = self._two_plain_sheets()
+        for g in gcps:
+            g.pixel *= 1.01
+        _result, outcome = self._export_sheets(
+            rasters, gcps, candidate_id=AFFINE_NULL_MODEL_ID
+        )
+        self.assertIs(outcome.model, FitModel.AFFINE)
+        for stats in outcome.verification.values():
+            self.assertLess(stats["rmse"], 0.5)
+
+    def test_verification_describes_the_warped_output(self) -> None:
+        """Hajlított papírnál a polinom és a TPS hibája kisebb a lineárisénál."""
+        rasters, gcps = self._two_plain_sheets()
+        for g in gcps:
+            g.line += 30.0 * (g.pixel / 400.0 - 0.5) ** 2
+        errors = {}
+        for mode in WarpMode:
+            _result, outcome = self._export_sheets(rasters, gcps, warp_mode=mode)
+            errors[mode] = max(s["rmse"] for s in outcome.verification.values())
+        self.assertGreater(errors[WarpMode.PROJECTION_FAITHFUL], 60.0)
+        self.assertLess(errors[WarpMode.POLYNOMIAL2], 1.0)
+        self.assertLess(errors[WarpMode.TPS], 0.1)
+
+    def test_warped_positions_lead_back_to_the_gcp_pixels(self) -> None:
+        """A számított helyzetből a warp függvénye a pont pixelére mutat vissza."""
+        from osgeo import gdal, osr
+
+        rasters, gcps = self._two_plain_sheets()
+        gcps = [g for g in gcps if g.raster_id == rasters[0].raster_id]
+        for g in gcps:
+            g.line += 14.0 * np.sin(g.pixel / 60.0) + 8.0 * np.sin(g.line / 80.0)
+        xs = [g.eov_easting for g in gcps]
+        ys = [g.eov_northing for g in gcps]
+        srs = osr.SpatialReference()
+        srs.ImportFromEPSG(23700)
+        wkt = srs.ExportToWkt()
+        dataset = gdal.GetDriverByName("MEM").Create("", 1, 1, 1)
+        dataset.SetGCPs(build_gcp_list(gcps, xs, ys), wkt)
+        for mode, options in (
+            (WarpMode.POLYNOMIAL2, ["METHOD=GCP_POLYNOMIAL", "MAX_GCP_ORDER=2"]),
+            (WarpMode.TPS, ["METHOD=GCP_TPS"]),
+        ):
+            with self.subTest(mode=mode):
+                px, py = warped_gcp_positions(gcps, xs, ys, wkt, mode)
+                transformer = gdal.Transformer(dataset, None, options)
+                back, _ok = transformer.TransformPoints(1, list(zip(px, py)))
+                for g, point in zip(gcps, back):
+                    self.assertAlmostEqual(point[0], g.pixel, delta=0.05)
+                    self.assertAlmostEqual(point[1], g.line, delta=0.05)
 
     def test_unverified_candidate_is_not_auto_exported(self) -> None:
         analyzer, result = self._analyze(["bov_budapest", NULL_MODEL_ID])

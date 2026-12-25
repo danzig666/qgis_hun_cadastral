@@ -25,6 +25,10 @@ A JSON projekt sémája
       "export_settings": ExportSettings,
       "enabled_candidates": ["id", ...],
       "catalog_path": "...",
+      "custom_candidates":  [ CrsCandidate ],   # a katalógusfájlhoz képest
+                                                # új vagy módosított jelöltek
+      "catalog_candidates": [ CrsCandidate ],   # saját katalógusfájl jelöltjei;
+                                                # csak a fájl hiányában kellenek
       "selected_candidate_id": "id" | null,
       "manual_override": bool
     }
@@ -43,6 +47,7 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 from .models import (
     AnalysisSettings,
+    CrsCandidate,
     EOV_AUTHID,
     ExportSettings,
     GcpPair,
@@ -93,9 +98,16 @@ def atomic_write_text(path: str, text: str, encoding: str = "utf-8") -> str:
     directory = os.path.dirname(os.path.abspath(path)) or "."
     os.makedirs(directory, exist_ok=True)
     tmp = os.path.join(directory, ".{0}.tmp".format(os.path.basename(path)))
-    with open(tmp, "w", encoding=encoding, newline="") as handle:
-        handle.write(text)
-    os.replace(tmp, path)
+    try:
+        with open(tmp, "w", encoding=encoding, newline="") as handle:
+            handle.write(text)
+        os.replace(tmp, path)
+    except OSError:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        raise
     return path
 
 
@@ -164,6 +176,57 @@ def migrate_project_dict(data: Dict[str, Any]) -> Tuple[Dict[str, Any], List[str
 
 
 # ---------------------------------------------------------------------------
+# Saját jelöltek
+# ---------------------------------------------------------------------------
+
+def split_catalog_changes(
+    catalog: Any,
+) -> Tuple[List[CrsCandidate], List[CrsCandidate]]:
+    """A katalógusnak a projektben is tárolandó jelöltjei.
+
+    Az első lista a katalógusfájlhoz képest új vagy módosított jelölteké, a
+    második a saját katalógusfájlból származóké (amelyek a beépített
+    katalógusban nincsenek meg ugyanígy).
+    """
+    from .crs_catalog import CatalogError, CrsCatalog, default_catalog_path
+
+    def entries(path: str) -> Dict[str, Dict[str, Any]]:
+        try:
+            return {c.candidate_id: c.to_dict() for c in CrsCatalog.load(path)}
+        except CatalogError:
+            return {}
+
+    builtin = entries(default_catalog_path())
+    stored = entries(catalog.source_path) if catalog.source_path else builtin
+    custom: List[CrsCandidate] = []
+    external: List[CrsCandidate] = []
+    for candidate in catalog:
+        data = candidate.to_dict()
+        if data == builtin.get(candidate.candidate_id) and (
+            data == stored.get(candidate.candidate_id) or not stored
+        ):
+            continue
+        if data == stored.get(candidate.candidate_id):
+            external.append(candidate)
+        else:
+            custom.append(candidate)
+    return custom, external
+
+
+def _read_candidates(items: Any, problems: List[str]) -> List[CrsCandidate]:
+    candidates: List[CrsCandidate] = []
+    for item in items or []:
+        try:
+            candidates.append(CrsCandidate.from_dict(item))
+        except (AttributeError, KeyError, TypeError, ValueError) as exc:
+            problems.append(
+                "A projekt egyik saját jelöltje hibás, ezért kimaradt: "
+                "{0!r}".format(exc)
+            )
+    return candidates
+
+
+# ---------------------------------------------------------------------------
 # Projekt
 # ---------------------------------------------------------------------------
 
@@ -183,6 +246,9 @@ class Project:
     created_at: str = ""
     map_context: MapContext = field(default_factory=MapContext)
     migration_warnings: List[str] = field(default_factory=list)
+    custom_candidates: List[CrsCandidate] = field(default_factory=list)
+    catalog_candidates: List[CrsCandidate] = field(default_factory=list)
+    load_warnings: List[str] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -200,6 +266,8 @@ class Project:
             "export_settings": self.export_settings.to_dict(),
             "enabled_candidates": list(self.enabled_candidates),
             "catalog_path": self.catalog_path,
+            "custom_candidates": [c.to_dict() for c in self.custom_candidates],
+            "catalog_candidates": [c.to_dict() for c in self.catalog_candidates],
             "selected_candidate_id": self.selected_candidate_id,
             "manual_override": self.manual_override,
         }
@@ -228,6 +296,12 @@ class Project:
             map_context=MapContext.from_dict(data.get("map_context")),
         )
         project.migration_warnings = warnings
+        project.custom_candidates = _read_candidates(
+            data.get("custom_candidates"), project.load_warnings
+        )
+        project.catalog_candidates = _read_candidates(
+            data.get("catalog_candidates"), project.load_warnings
+        )
         return project
 
     def save(self, path: str, make_backup: bool = True) -> str:
@@ -240,7 +314,13 @@ class Project:
                     "A biztonsági másolat nem készíthető el: {0}".format(exc)
                 ) from exc
         text = json.dumps(self.to_dict(), ensure_ascii=False, indent=2)
-        return atomic_write_text(path, text)
+        try:
+            return atomic_write_text(path, text)
+        except OSError as exc:
+            raise ProjectIOError(
+                "A projekt nem menthető ide: {0} ({1}). Válasszon írható "
+                "mappát vagy másik fájlnevet.".format(path, exc.strerror or exc)
+            ) from exc
 
     @staticmethod
     def load(path: str) -> "Project":

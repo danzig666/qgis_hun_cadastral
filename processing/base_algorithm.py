@@ -606,6 +606,12 @@ class HccdAlgorithmBase(QgsProcessingAlgorithm):
         )
         return candidates
 
+    def read_reference_raster(
+        self, parameters: Dict[str, Any], context: Any
+    ) -> Optional[str]:
+        layer = self.parameterAsRasterLayer(parameters, "REFERENCE_RASTER", context)
+        return layer.source() if layer is not None else None
+
     def read_settings(self, parameters: Dict[str, Any], context: Any) -> AnalysisSettings:
         model_index = self.parameterAsEnum(parameters, "MODELS", context)
         if model_index == 0:

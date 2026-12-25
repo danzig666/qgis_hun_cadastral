@@ -5,7 +5,7 @@ qgisMaximumVersion=4.99
 description=Régi magyar kataszteri térképek vetületének felismerése és georeferálása EOV-illesztőpontok alapján
 description[hu]=Kataszteri vetületfelismerő – régi, szkennelt magyar kataszteri térképek valószínű eredeti vetületének statisztikai meghatározása, georeferálása és EOV-ba (EPSG:23700) történő átvetítése
 about=A plugin EOV-koordinátájú illesztőpontok alapján rangsorolja a lehetséges történeti magyar vetületi rendszereket (budapesti sztereografikus, marosvásárhelyi sztereografikus, HÉR/HKR/HDR hengervetületi rendszerek, EOV kontrolljelölt), robusztus Helmert- és affin illesztéssel, térbeli keresztvalidációval és bootstrap-bizonyossággal. Megfelelő bizonyosság esetén georeferálja a rasztert a kiválasztott történeti CRS-ben, majd valódi koordináta-transzformációval EOV-ba vetíti. Részletes HTML/JSON/CSV jelentést, residual GeoPackage-et és maradékhiba-rétegeket készít. Nem igényel SciPy, scikit-learn, OpenCV vagy pyproj csomagot; a QGIS-szel szállított PyQGIS, GDAL és NumPy elegendő.
-version=1.1.3
+version=1.1.4
 author=Ábel Kőszeghy
 email=abelke@gmail.com
 
@@ -22,7 +22,18 @@ deprecated=False
 supportsQt6=True
 plugin_dependencies=
 
-changelog=1.1.3 - Hibajavítások; a bővítmény QGIS 4 alatt is működik.
+changelog=1.1.4 - Hibajavítások az exportban, a mozaikban és a projektek mentésében.
+    - Javítva: a NoData és átlátszóság nélküli, elforgatott szkennek nem kapnak fekete sarkokat, és a mozaikban nem takarják ki a szomszédos szelvényt; a rajz fekete vonalai változatlanok (az ilyen szkennek kimenete átlátszósági sávot kap)
+    - Javítva: a mezőben maradt kézi pixelméret a mozaikra akkor is érvényes volt, ha más felbontási mód volt kiválasztva
+    - Javítva: működik a „referenciaraszter pixelmérete” felbontás; a referenciaraszter az Exportálás lapon és a Processing-algoritmusokban választható ki
+    - Javítva: „eredeti” felbontásnál a méretbecslés 0 m pixelméretet mutatott
+    - Javítva: a „Nem ellenőrzött CRS-definíciók vizsgálata” kikapcsolásának nem volt hatása
+    - Javítva: a helyi affin nullmodell Helmert-illesztéssel került exportálásra
+    - Javítva: a polinomos és TPS kimenet illesztőpont-ellenőrzése a tényleges kimenetre vonatkozik
+    - Javítva: a saját vetületi jelöltek a projektfájlba is bekerülnek
+    - Javítva: érthető üzenet, ha a projekt a választott helyre nem menthető
+    - Javítva: pontok módosítása vagy raszter eltávolítása után az elavult elemzési eredmény már nem exportálható
+    1.1.3 - Hibajavítások; a bővítmény QGIS 4 alatt is működik.
     - Javítva: a bővítmény panelje QGIS 4 alatt nem nyílt meg
     - Javítva: kikapcsolt történeti CRS-kimenet mellett az export a kész EOV-állományt is törölte (EOV és helyi nullmodell jelölteknél)
     - Javítva: a különböző mappákban lévő, azonos nevű raszterek felülírták egymás kimenetét

@@ -11,6 +11,7 @@ from qgis.core import (
     QgsProcessingParameterEnum,
     QgsProcessingParameterFolderDestination,
     QgsProcessingParameterNumber,
+    QgsProcessingParameterRasterLayer,
     QgsProject,
 )
 
@@ -78,6 +79,14 @@ class DetectAndWarpAlgorithm(HccdAlgorithmBase):
                 "PIXEL_SIZE", "Kézi pixelméret (m)",
                 type=QgsProcessingParameterNumber.Double, defaultValue=0.0,
                 minValue=0.0, optional=True,
+            )
+        )
+        self.addParameter(
+            QgsProcessingParameterRasterLayer(
+                "REFERENCE_RASTER",
+                "Referenciaraszter (csak a „referenciaraszter pixelmérete” "
+                "felbontáshoz)",
+                optional=True,
             )
         )
         self.addParameter(
@@ -319,6 +328,7 @@ class DetectAndWarpAlgorithm(HccdAlgorithmBase):
             manual_pixel_size=self.parameterAsDouble(
                 parameters, "PIXEL_SIZE", context
             ) or None,
+            reference_raster=self.read_reference_raster(parameters, context),
             output_format=FORMAT_CHOICES[
                 self.parameterAsEnum(parameters, "FORMAT", context)
             ],
