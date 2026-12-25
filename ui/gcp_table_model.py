@@ -25,6 +25,7 @@ from ..compat import (
     ToolTipRole,
     Unchecked,
     UserRole,
+    is_checked,
     qcolor,
 )
 from ..core.models import GcpPair, GcpRole, ResidualRecord
@@ -230,7 +231,7 @@ class GcpTableModel(QtCore.QAbstractTableModel):
         gcp = self._gcps[index.row()]
         key = COLUMNS[index.column()][0]
         if role == CheckStateRole and key == "enabled":
-            gcp.enabled = int(value) == int(Checked)
+            gcp.enabled = is_checked(value)
             self.dataChanged.emit(index, index)
             self.gcpsChanged.emit()
             return True
@@ -298,7 +299,7 @@ class GcpFilterProxyModel(QtCore.QSortFilterProxyModel):
         self._raster_id: Optional[str] = None
         self._only_outliers = False
         self._only_enabled = False
-        self.setFilterCaseSensitivity(QtCore.Qt.CaseInsensitive)
+        self.setFilterCaseSensitivity(QtCore.Qt.CaseSensitivity.CaseInsensitive)
 
     def set_raster_filter(self, raster_id: Optional[str]) -> None:
         self._raster_id = raster_id

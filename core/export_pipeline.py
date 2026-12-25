@@ -34,6 +34,7 @@ from .raster_georeference import (
     GeoreferenceResult,
     RasterOutputError,
     estimate_output_size,
+    gdal_driver_name,
     georeference_raster,
     output_extension,
     suggest_pixel_size,
@@ -329,6 +330,7 @@ def run_export(
     if settings.resolution_mode == "reference" and settings.reference_raster:
         reference_pixel_size = _reference_pixel_size(settings.reference_raster)
 
+    used_bases = set()
     total = max(1, len(analyzer.rasters))
     for index, raster in enumerate(analyzer.rasters):
         if feedback is not None and getattr(feedback, "is_canceled", None):
@@ -350,7 +352,13 @@ def run_export(
             raster, params, settings.resolution_mode,
             settings.manual_pixel_size, reference_pixel_size,
         )
-        base = safe_filename(raster.name or raster.raster_id)
+        # Azonos nevű szelvények (pl. A/1.tif és B/1.tif) ne írják felül egymást.
+        stem = safe_filename(raster.name or raster.raster_id)
+        base, counter = stem, 1
+        while base.lower() in used_bases:
+            counter += 1
+            base = "{0}_{1}".format(stem, counter)
+        used_bases.add(base.lower())
         if export_mode is ExportMode.LOCAL_GCP_TO_EOV:
             georef_path = os.path.join(
                 output_dir, "{0}_local_gcp_to_EOV{1}".format(base, extension)
@@ -454,7 +462,12 @@ def run_export(
                 outcome.eov_outputs.append(eov)
                 outcome.warnings.extend(eov.warnings)
 
-            if not settings.write_source_crs_output:
+            if (
+                not settings.write_source_crs_output
+                and export_mode is ExportMode.HISTORICAL_TWO_STEP
+                # a VRT csak hivatkozik a georeferált állományra
+                and gdal_driver_name(settings.output_format) != "VRT"
+            ):
                 try:
                     os.remove(georef.output_path)
                     outcome.source_crs_outputs.remove(georef)
@@ -469,7 +482,9 @@ def run_export(
     if settings.build_mosaic and len(outcome.eov_outputs) > 1:
         outcome.mosaic = build_mosaic(
             [o.output_path for o in outcome.eov_outputs],
-            os.path.join(output_dir, settings.mosaic_name),
+            os.path.join(
+                output_dir, os.path.splitext(settings.mosaic_name)[0] + extension
+            ),
             output_format=settings.output_format,
             compression=settings.compression,
             pixel_size=settings.manual_pixel_size,

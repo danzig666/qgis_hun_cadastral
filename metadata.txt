@@ -1,11 +1,11 @@
 [general]
 name=Hungarian Cadastral CRS Detector
 qgisMinimumVersion=3.34
-qgisMaximumVersion=3.99
+qgisMaximumVersion=4.99
 description=Régi magyar kataszteri térképek vetületének felismerése és georeferálása EOV-illesztőpontok alapján
 description[hu]=Kataszteri vetületfelismerő – régi, szkennelt magyar kataszteri térképek valószínű eredeti vetületének statisztikai meghatározása, georeferálása és EOV-ba (EPSG:23700) történő átvetítése
 about=A plugin EOV-koordinátájú illesztőpontok alapján rangsorolja a lehetséges történeti magyar vetületi rendszereket (budapesti sztereografikus, marosvásárhelyi sztereografikus, HÉR/HKR/HDR hengervetületi rendszerek, EOV kontrolljelölt), robusztus Helmert- és affin illesztéssel, térbeli keresztvalidációval és bootstrap-bizonyossággal. Megfelelő bizonyosság esetén georeferálja a rasztert a kiválasztott történeti CRS-ben, majd valódi koordináta-transzformációval EOV-ba vetíti. Részletes HTML/JSON/CSV jelentést, residual GeoPackage-et és maradékhiba-rétegeket készít. Nem igényel SciPy, scikit-learn, OpenCV vagy pyproj csomagot; a QGIS-szel szállított PyQGIS, GDAL és NumPy elegendő.
-version=1.1.2
+version=1.1.3
 author=Ábel Kőszeghy
 email=abelke@gmail.com
 
@@ -22,5 +22,20 @@ deprecated=False
 supportsQt6=True
 plugin_dependencies=
 
-changelog=1.1.0 - Vetületi katalógus és kiválasztási logika bővítése: funkcionális csoportok (kataszteri, budapesti, helyi, topográfiai, modern UTM), STG és BÖV külön jelöltként, VTN helyi nullmodell, zónánkénti Gauss-Krüger és UTM bejegyzések, földrajzi és térképtípus-alapú priorizálás, négy kimeneti stratégia, séma v2 és projektmigráció.
+changelog=1.1.3 - Hibajavítások; a bővítmény QGIS 4 alatt is működik.
+    - Javítva: a bővítmény panelje QGIS 4 alatt nem nyílt meg
+    - Javítva: kikapcsolt történeti CRS-kimenet mellett az export a kész EOV-állományt is törölte (EOV és helyi nullmodell jelölteknél)
+    - Javítva: a különböző mappákban lévő, azonos nevű raszterek felülírták egymás kimenetét
+    - Javítva: a VRT-export mindig hibára futott; a mozaik kiterjesztése mostantól a választott formátumot követi
+    - Javítva: másik projekt betöltése után az előző projekt elemzése még exportálható volt
+    - Javítva: a kézzel választott vetület automatikus eredményként szerepelhetett a jelentésben
+    - Javítva: a projektben mentett elemzési és exportbeállítások betöltéskor elvesztek
+    - Javítva: vetületi jelölt felvétele, szerkesztése vagy törlése visszaállította a kijelölt jelölteket
+    - Javítva: a szerkesztett transzformációs pipeline nem mentődött el
+    - Javítva: az újabb QGIS .points fájljai és a Windows-1250 kódolású CSV-k beolvasása; a GeoPackage-import megtartja az aktív állapotot, a szerepet, a súlyt, a nevet és a megjegyzést; sérült fájlnál érthető hibaüzenet jelenik meg
+    - Javítva: az Export gomb nem követte a jóváhagyás, a kézi felülbírálás és a korrekciós mód változását
+    - Javítva: futó feladat közben újabb elemzés volt indítható
+    - Javítva: a panel bezárása és újranyitása után eltűnt a szkennelt raszter és a pontjelölők
+    - Javítva: a bővítmény kikapcsolása után is megjelenő üzenetek, valamint a bekapcsolva maradó pontfelvételi eszköz
+    1.1.0 - Vetületi katalógus és kiválasztási logika bővítése: funkcionális csoportok (kataszteri, budapesti, helyi, topográfiai, modern UTM), STG és BÖV külön jelöltként, VTN helyi nullmodell, zónánkénti Gauss-Krüger és UTM bejegyzések, földrajzi és térképtípus-alapú priorizálás, négy kimeneti stratégia, séma v2 és projektmigráció.
     1.0.0 - Első nyilvános kiadás. Vetületfelismerő mag, robusztus illesztés, térbeli keresztvalidáció, bootstrap-bizonyosság, georeferálás és EOV-warp, Processing-provider, teljes magyar dokumentáció.

@@ -88,8 +88,10 @@ class HungarianCadastralCrsDetector:
         self.actions = []
         if self.dock is not None:
             try:
+                self.dock.shutdown()
                 self.iface.removeDockWidget(self.dock)
                 self.dock.close()
+                self.dock.deleteLater()
             except Exception:  # pragma: no cover
                 pass
             self.dock = None
@@ -121,7 +123,7 @@ class HungarianCadastralCrsDetector:
 
             self.dock = HccdDockWidget(self.iface, self.iface.mainWindow())
             self.dock.setAttribute(WA_DeleteOnClose, False)
-            self.iface.addDockWidget(QtCore.Qt.RightDockWidgetArea, self.dock)
+            self.iface.addDockWidget(QtCore.Qt.DockWidgetArea.RightDockWidgetArea, self.dock)
             self.dock.visibilityChanged.connect(self._on_dock_visibility)
         self.dock.show()
         self.dock.raise_()
@@ -159,7 +161,7 @@ class HungarianCadastralCrsDetector:
         ).format(PLUGIN_VERSION, guide)
         box = QtWidgets.QMessageBox(self.iface.mainWindow())
         box.setWindowTitle("Kataszteri vetületfelismerő – súgó")
-        box.setTextFormat(QtCore.Qt.RichText)
+        box.setTextFormat(QtCore.Qt.TextFormat.RichText)
         box.setText(text)
         box.exec() if hasattr(box, "exec") else box.exec_()
 

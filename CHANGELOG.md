@@ -2,6 +2,29 @@
 
 A projekt a [Semantic Versioning](https://semver.org/lang/hu/) elveit követi.
 
+## [1.1.3] – 2026-12-25
+
+### Javítva
+
+- a bővítmény panelje QGIS 4 alatt nem nyílt meg
+- kikapcsolt történeti CRS-kimenet mellett az export a kész EOV-állományt is törölte (EOV és helyi nullmodell jelölteknél)
+- a különböző mappákban lévő, azonos nevű raszterek felülírták egymás kimenetét
+- a VRT-export mindig hibára futott; a mozaik kiterjesztése mostantól a választott formátumot követi
+- másik projekt betöltése után az előző projekt elemzése még exportálható volt
+- a kézzel választott vetület automatikus eredményként szerepelhetett a jelentésben
+- a projektben mentett elemzési és exportbeállítások betöltéskor elvesztek
+- vetületi jelölt felvétele, szerkesztése vagy törlése visszaállította a kijelölt jelölteket
+- a szerkesztett transzformációs pipeline nem mentődött el
+- az újabb QGIS .points fájljai és a Windows-1250 kódolású CSV-k beolvasása; a GeoPackage-import megtartja az aktív állapotot, a szerepet, a súlyt, a nevet és a megjegyzést; sérült fájlnál érthető hibaüzenet jelenik meg
+- az Export gomb nem követte a jóváhagyás, a kézi felülbírálás és a korrekciós mód változását
+- futó feladat közben újabb elemzés volt indítható
+- a panel bezárása és újranyitása után eltűnt a szkennelt raszter és a pontjelölők
+- a bővítmény kikapcsolása után is megjelenő üzenetek, valamint a bekapcsolva maradó pontfelvételi eszköz
+
+### Módosítva
+
+- A bővítmény QGIS 4-ben is telepíthető (`qgisMaximumVersion=4.99`).
+
 ## [1.1.2] – 2026-07-30
 
 ### Javítva

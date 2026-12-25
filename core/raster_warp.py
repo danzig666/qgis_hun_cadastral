@@ -107,6 +107,11 @@ def warp_to_eov(
     os.makedirs(directory, exist_ok=True)
     tmp_dir = tempfile.mkdtemp(prefix="hccd_eov_", dir=directory)
     tmp_path = os.path.join(tmp_dir, "out" + output_extension(output_format))
+    if gdal_driver_name(output_format) == "VRT":
+        # áthelyezéskor elromlanának a relatív hivatkozások
+        tmp_path = output_path
+        if os.path.isfile(output_path):
+            os.remove(output_path)
 
     options: Dict[str, Any] = {
         "format": gdal_driver_name(output_format),
@@ -167,7 +172,8 @@ def warp_to_eov(
         result.FlushCache()
         result = None
         source = None
-        shutil.move(tmp_path, output_path)
+        if tmp_path != output_path:
+            shutil.move(tmp_path, output_path)
     except Exception as exc:
         raise RasterOutputError(
             "Az EOV-ba történő átvetítés meghiúsult: {0}".format(exc)
@@ -222,7 +228,10 @@ def build_mosaic(
     directory = os.path.dirname(os.path.abspath(output_path)) or "."
     os.makedirs(directory, exist_ok=True)
     tmp_dir = tempfile.mkdtemp(prefix="hccd_mos_", dir=directory)
-    vrt_path = os.path.join(tmp_dir, "mosaic.vrt")
+    is_vrt = gdal_driver_name(output_format) == "VRT"
+    # A végleges VRT-t rögtön a helyén kell létrehozni: áthelyezéskor
+    # elromlanának a relatív hivatkozásai.
+    vrt_path = output_path if is_vrt else os.path.join(tmp_dir, "mosaic.vrt")
     tmp_path = os.path.join(tmp_dir, "out" + output_extension(output_format))
     try:
         vrt_options = gdal.BuildVRTOptions(
@@ -235,9 +244,8 @@ def build_mosaic(
         if vrt is None:
             raise RasterOutputError("A VRT nem hozható létre.")
         vrt.FlushCache()
-        if (output_format or "GTiff").upper() == "VRT":
+        if is_vrt:
             vrt = None
-            shutil.move(vrt_path, output_path)
             dataset = gdal.Open(output_path)
             gt = dataset.GetGeoTransform()
             return WarpResult(

@@ -18,12 +18,14 @@ import numpy as np
 from qgis.PyQt import QtCore, QtGui, QtWidgets
 
 from ..compat import (
+    AlignCenter,
     ClosedHandCursor,
     CrossCursor,
     LeftButton,
     MiddleButton,
     OpenHandCursor,
     RightButton,
+    int_flags,
     log_message,
     qcolor,
 )
@@ -44,7 +46,7 @@ class RasterCanvas(QtWidgets.QWidget):
         super().__init__(parent)
         self.setMinimumSize(240, 200)
         self.setMouseTracking(True)
-        self.setFocusPolicy(QtCore.Qt.StrongFocus)
+        self.setFocusPolicy(QtCore.Qt.FocusPolicy.StrongFocus)
         self.setAutoFillBackground(True)
 
         self._raster: Optional[RasterInput] = None
@@ -178,7 +180,7 @@ class RasterCanvas(QtWidgets.QWidget):
         painter.setPen(qcolor(90, 96, 104))
         painter.drawText(
             self.rect().adjusted(12, 12, -12, -12),
-            int(QtCore.Qt.AlignCenter | QtCore.Qt.TextWordWrap),
+            int_flags(AlignCenter, QtCore.Qt.TextFlag.TextWordWrap),
             text,
         )
 
@@ -218,7 +220,7 @@ class RasterCanvas(QtWidgets.QWidget):
         src_w = max(0, src_x2 - src_x)
         src_h = max(0, src_y2 - src_y)
         if src_w <= 0 or src_h <= 0:
-            return QtGui.QImage(widget_w, widget_h, QtGui.QImage.Format_RGB32)
+            return QtGui.QImage(widget_w, widget_h, QtGui.QImage.Format.Format_RGB32)
 
         buf_w = max(1, min(widget_w, int(math.ceil(src_w * self._scale))))
         buf_h = max(1, min(widget_h, int(math.ceil(src_h * self._scale))))
@@ -237,10 +239,10 @@ class RasterCanvas(QtWidgets.QWidget):
 
         image = QtGui.QImage(
             rgb.tobytes(), rgb.shape[1], rgb.shape[0],
-            rgb.shape[1] * 3, QtGui.QImage.Format_RGB888,
+            rgb.shape[1] * 3, QtGui.QImage.Format.Format_RGB888,
         ).copy()
 
-        canvas = QtGui.QImage(widget_w, widget_h, QtGui.QImage.Format_RGB32)
+        canvas = QtGui.QImage(widget_w, widget_h, QtGui.QImage.Format.Format_RGB32)
         canvas.fill(qcolor(248, 249, 250))
         painter = QtGui.QPainter(canvas)
         top_left = self.image_to_widget(float(src_x), float(src_y))
@@ -248,7 +250,7 @@ class RasterCanvas(QtWidgets.QWidget):
             top_left.x(), top_left.y(),
             src_w * self._scale, src_h * self._scale,
         )
-        painter.setRenderHint(QtGui.QPainter.SmoothPixmapTransform, self._scale < 1.0)
+        painter.setRenderHint(QtGui.QPainter.RenderHint.SmoothPixmapTransform, self._scale < 1.0)
         painter.drawImage(target, image)
         painter.end()
         return canvas
@@ -291,7 +293,7 @@ class RasterCanvas(QtWidgets.QWidget):
     def _draw_gcps(self, painter: QtGui.QPainter) -> None:
         if not self._gcps or self._raster is None:
             return
-        painter.setRenderHint(QtGui.QPainter.Antialiasing, True)
+        painter.setRenderHint(QtGui.QPainter.RenderHint.Antialiasing, True)
         font = painter.font()
         font.setPointSizeF(max(7.0, font.pointSizeF() - 1.0))
         painter.setFont(font)

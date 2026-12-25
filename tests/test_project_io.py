@@ -138,6 +138,95 @@ class GcpIoTest(unittest.TestCase):
             loaded, problems = import_gcps(path)
             self.assertEqual(len(loaded), 2)
 
+    def test_new_qgis_points_header(self) -> None:
+        """Az újabb QGIS sourceX/sourceY oszlopnevet ír a .points fájlba."""
+        content = (
+            "#CRS: PROJCRS[\"HD72 / EOV\"]\n"
+            "mapX,mapY,sourceX,sourceY,enable,dX,dY,residual\n"
+            "700000.0,190000.0,100.5,-200.25,1,0,0,0\n"
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "uj.points")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(content)
+            loaded, problems = import_gcps(path)
+            self.assertEqual(problems, [])
+            self.assertEqual(
+                [(g.pixel, g.line, g.eov_easting) for g in loaded],
+                [(100.5, 200.25, 700000.0)],
+            )
+
+    def test_windows_1250_csv(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "excel.csv")
+            with open(path, "w", encoding="cp1250") as handle:
+                handle.write(
+                    "id;pixel;line;easting;northing;note\n"
+                    "P1;10,5;20,25;700000;190000;templom, őrtorony\n"
+                )
+            loaded, problems = import_gcps(path)
+            self.assertEqual(problems, [])
+            self.assertEqual(loaded[0].note, "templom, őrtorony")
+
+    def test_broken_files_raise_project_io_error(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "p.json")
+            with open(path, "w", encoding="utf-8") as handle:
+                json.dump({"gcps": [{"gcp_id": "P1"}]}, handle)
+            with self.assertRaises(ProjectIOError):
+                import_gcps(path)
+            with self.assertRaises(ProjectIOError):
+                Project.load(path)
+            broken = os.path.join(folder, "nem_gpkg.gpkg")
+            with open(broken, "w", encoding="utf-8") as handle:
+                handle.write("ez nem GeoPackage")
+            with self.assertRaises(ProjectIOError):
+                import_gcps(broken)
+
+    def test_geopackage_keeps_status_fields(self) -> None:
+        try:
+            from osgeo import ogr
+        except ImportError:
+            self.skipTest("GDAL/OGR nem érhető el.")
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "gcp.gpkg")
+            source = ogr.GetDriverByName("GPKG").CreateDataSource(path)
+            layer = source.CreateLayer("gcp", None, ogr.wkbPoint)
+            for name, kind in (
+                ("gcp_id", ogr.OFTString), ("pixel", ogr.OFTReal),
+                ("line", ogr.OFTReal), ("enabled", ogr.OFTInteger),
+                ("role", ogr.OFTString), ("user_weight", ogr.OFTReal),
+                ("note", ogr.OFTString),
+            ):
+                layer.CreateField(ogr.FieldDefn(name, kind))
+            for values in (("P1", 0, "check", 2.5, "ő"), ("P2", None, None, None, None)):
+                feature = ogr.Feature(layer.GetLayerDefn())
+                feature.SetField("gcp_id", values[0])
+                feature.SetField("pixel", 10.5)
+                feature.SetField("line", 20.25)
+                for name, value in zip(
+                    ("enabled", "role", "user_weight", "note"), values[1:]
+                ):
+                    if value is not None:
+                        feature.SetField(name, value)
+                feature.SetGeometry(ogr.CreateGeometryFromWkt("POINT (700000.125 190000.5)"))
+                layer.CreateFeature(feature)
+                feature = None
+            layer = None
+            source = None
+            loaded, problems = import_gcps(path)
+            self.assertEqual(problems, [])
+            first, second = loaded
+            self.assertEqual((first.pixel, first.line), (10.5, 20.25))
+            self.assertEqual(
+                (first.eov_easting, first.eov_northing), (700000.125, 190000.5)
+            )
+            self.assertFalse(first.enabled)
+            self.assertIs(first.role, GcpRole.CHECK)
+            self.assertEqual((first.user_weight, first.note), (2.5, "ő"))
+            self.assertTrue(second.enabled)
+            self.assertEqual(second.user_weight, 1.0)
+
 
 class ProjectTest(unittest.TestCase):
     def test_project_roundtrip(self) -> None:

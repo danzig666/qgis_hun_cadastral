@@ -257,6 +257,76 @@ class ExportExecutionTest(unittest.TestCase):
         produced = os.listdir(self.folder)
         self.assertFalse([p for p in produced if "_georef_" in p])
 
+    def _export(self, candidate_id, **kwargs):
+        analyzer, result = self._analyze([candidate_id, NULL_MODEL_ID])
+        result.selected_candidate_id = candidate_id
+        return run_export(
+            analyzer, result, self.catalog.get(candidate_id),
+            ExportSettings(output_dir=self.folder, resampling="near",
+                           build_overviews=False, **kwargs),
+            manual_override=True,
+        )
+
+    def test_direct_output_survives_without_source_output(self) -> None:
+        """A történeti kimenet kikapcsolása nem törölheti az EOV-kimenetet."""
+        for candidate_id in ("eov", NULL_MODEL_ID):
+            with self.subTest(candidate_id=candidate_id):
+                outcome = self._export(candidate_id, write_source_crs_output=False)
+                self.assertEqual(len(outcome.eov_outputs), 1)
+                self.assertTrue(os.path.isfile(outcome.eov_outputs[0].output_path))
+
+    def test_vrt_output_is_readable(self) -> None:
+        from osgeo import gdal
+
+        for candidate_id in ("stg_budapest", "eov"):
+            for source_output in (True, False):
+                with self.subTest(candidate_id=candidate_id, source=source_output):
+                    outcome = self._export(
+                        candidate_id, output_format="VRT",
+                        write_source_crs_output=source_output,
+                    )
+                    dataset = gdal.Open(outcome.eov_outputs[0].output_path)
+                    data = dataset.GetRasterBand(1).ReadAsArray()
+                    self.assertEqual(int(data.max()), 180)
+                    dataset = None
+
+    def test_same_named_rasters_do_not_overwrite_each_other(self) -> None:
+        import shutil
+
+        from osgeo import gdal
+
+        copy = os.path.join(self.folder, "masik.tif")
+        shutil.copy2(self.raster.path, copy)
+        second = RasterInput(
+            "raster_masik", copy, self.raster.width, self.raster.height,
+            display_name="Szelveny", band_count=1, nodata_values=(0.0,),
+        )
+        candidate = self.catalog.get("stg_budapest")
+        gcps = list(self.scenario.gcps) + [
+            GcpPair("M{0}".format(g.gcp_id), "raster_masik", g.pixel, g.line,
+                    g.eov_easting, g.eov_northing)
+            for g in self.scenario.gcps
+        ]
+        analyzer = Analyzer([self.raster, second], gcps, [candidate], self.settings)
+        result = analyzer.run()
+        result.selected_candidate_id = candidate.candidate_id
+        for output_format in ("GTiff", "VRT"):
+            with self.subTest(output_format=output_format):
+                outcome = run_export(
+                    analyzer, result, candidate,
+                    ExportSettings(output_dir=self.folder, resampling="near",
+                                   build_overviews=False, build_mosaic=True,
+                                   output_format=output_format),
+                    manual_override=True,
+                )
+                paths = {o.output_path.lower() for o in outcome.eov_outputs}
+                self.assertEqual(len(paths), 2)
+                extension = os.path.splitext(outcome.eov_outputs[0].output_path)[1]
+                self.assertTrue(outcome.mosaic.output_path.endswith(extension))
+                dataset = gdal.Open(outcome.mosaic.output_path)
+                self.assertGreater(int(dataset.GetRasterBand(1).ReadAsArray().max()), 0)
+                dataset = None
+
     def test_unverified_candidate_is_not_auto_exported(self) -> None:
         analyzer, result = self._analyze(["bov_budapest", NULL_MODEL_ID])
         candidate = self.catalog.get("bov_budapest")

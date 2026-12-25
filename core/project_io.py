@@ -251,7 +251,12 @@ class Project:
             raise ProjectIOError(
                 "A projektfájl nem olvasható ({0}): {1}".format(path, exc)
             ) from exc
-        return Project.from_dict(data)
+        try:
+            return Project.from_dict(data)
+        except (AttributeError, KeyError, TypeError, ValueError) as exc:
+            raise ProjectIOError(
+                "A projektfájl hibás vagy hiányos ({0}): {1!r}".format(path, exc)
+            ) from exc
 
 
 # ---------------------------------------------------------------------------
@@ -403,8 +408,13 @@ def read_gcp_csv(
 ) -> Tuple[List[GcpPair], List[str]]:
     """CSV beolvasása; visszatér a pontokkal és a hibaüzenetekkel."""
     try:
-        with open(path, "r", encoding="utf-8-sig", newline="") as handle:
-            content = handle.read()
+        try:
+            with open(path, "r", encoding="utf-8-sig", newline="") as handle:
+                content = handle.read()
+        except UnicodeDecodeError:
+            # a magyar Excel a CSV-t Windows-1250 kódolással menti
+            with open(path, "r", encoding="cp1250", errors="replace", newline="") as handle:
+                content = handle.read()
     except OSError as exc:
         raise ProjectIOError("A fájl nem olvasható: {0}".format(exc)) from exc
     if not content.strip():
@@ -441,10 +451,11 @@ def read_qgis_points_file(
 
         mapX,mapY,pixelX,pixelY,enable[,dX,dY,residual]
 
-    A ``pixelY`` a QGIS-ben **negatív** sorindex, ezért az abszolút értékét
-    vesszük.  A ``mapX``/``mapY`` a georeferálás célrendszerében értendő; a
-    plugin ezeket EOV-koordinátaként veszi át, ezért a beolvasás előtt
-    győződjön meg róla, hogy a fájl EOV-ban készült.
+    Az újabb QGIS-verziók a ``pixelX``/``pixelY`` helyett ``sourceX``/
+    ``sourceY`` oszlopnevet írnak.  A ``pixelY`` a QGIS-ben **negatív**
+    sorindex, ezért az abszolút értékét vesszük.  A ``mapX``/``mapY`` a
+    georeferálás célrendszerében értendő; a plugin ezeket EOV-koordinátaként
+    veszi át, ezért a beolvasás előtt győződjön meg róla, hogy a fájl EOV-ban készült.
     """
     try:
         with open(path, "r", encoding="utf-8-sig", newline="") as handle:
@@ -464,8 +475,8 @@ def read_qgis_points_file(
     try:
         i_mapx = header.index("mapx")
         i_mapy = header.index("mapy")
-        i_px = header.index("pixelx")
-        i_py = header.index("pixely")
+        i_px = header.index("pixelx" if "pixelx" in header else "sourcex")
+        i_py = header.index("pixely" if "pixely" in header else "sourcey")
     except ValueError:
         return [], [
             "Nem QGIS Georeferencer .points fájl (hiányzó mapX/mapY/pixelX/pixelY)."
@@ -519,7 +530,12 @@ def read_gcp_geopackage(
         raise ProjectIOError(
             "A GeoPackage olvasásához GDAL/OGR szükséges: {0}".format(exc)
         ) from exc
-    source = ogr.Open(path)
+    try:
+        source = ogr.Open(path)
+    except RuntimeError as exc:
+        raise ProjectIOError(
+            "A GeoPackage nem nyitható meg: {0} ({1})".format(path, exc)
+        ) from exc
     if source is None:
         raise ProjectIOError("A GeoPackage nem nyitható meg: {0}".format(path))
     layer = (
@@ -565,11 +581,24 @@ def read_gcp_geopackage(
         raster_id = default_raster_id
         if "raster_id" in mapping and values[mapping["raster_id"]]:
             raster_id = str(values[mapping["raster_id"]])
-        gcps.append(
-            GcpPair(
-                gcp_id=gcp_id, raster_id=raster_id, pixel=pixel, line=line,
-                eov_easting=float(east), eov_northing=float(north),
-            )
+        # A többi mező (enabled, role, user_weight, name, note) értelmezése
+        # közös a CSV-olvasóval; a NULL érték az alapértéket jelenti.
+        row = ["" if v is None else str(v) for v in values]
+        columns = {
+            key: i for key, i in mapping.items() if values[i] is not None
+        }
+        for key, value in (
+            ("gcp_id", gcp_id), ("raster_id", raster_id),
+            ("pixel", repr(pixel)), ("line", repr(line)),
+            ("eov_easting", repr(float(east))),
+            ("eov_northing", repr(float(north))),
+        ):
+            columns[key] = len(row)
+            row.append(value)
+        parsed, errors = _rows_to_gcps([row], columns, raster_id)
+        gcps.extend(parsed)
+        problems.extend(
+            "FID {0}: {1}".format(feature.GetFID(), e) for e in errors
         )
     source = None
     return gcps, problems
@@ -593,6 +622,11 @@ def import_gcps(
         except (OSError, ValueError) as exc:
             raise ProjectIOError("A JSON nem olvasható: {0}".format(exc)) from exc
         if isinstance(data, dict) and "gcps" in data:
-            return [GcpPair.from_dict(d) for d in data["gcps"]], []
+            try:
+                return [GcpPair.from_dict(d) for d in data["gcps"]], []
+            except (AttributeError, KeyError, TypeError, ValueError) as exc:
+                raise ProjectIOError(
+                    "A JSON pontlistája hibás: {0!r}".format(exc)
+                ) from exc
         raise ProjectIOError("A JSON nem tartalmaz 'gcps' listát.")
     return read_gcp_csv(path, default_raster_id)

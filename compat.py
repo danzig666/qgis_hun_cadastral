@@ -29,6 +29,8 @@ __all__ = [
     "IS_QT6",
     "IS_QGIS4",
     "enum_value",
+    "is_checked",
+    "int_flags",
     "AlignLeft",
     "AlignRight",
     "AlignHCenter",
@@ -154,6 +156,25 @@ MatchContains = enum_value(Qt, "MatchFlag", "MatchContains")
 WA_DeleteOnClose = enum_value(Qt, "WidgetAttribute", "WA_DeleteOnClose")
 
 DialogAccepted = enum_value(QtWidgets.QDialog, "DialogCode", "Accepted")
+
+
+def is_checked(value: Any) -> bool:
+    """Igaz, ha a ``setData``-nak átadott érték a ``Checked`` állapot.
+
+    PyQt6 alatt a ``CheckState`` nem alakítható ``int``-té, a nézet viszont
+    egész számot is átadhat, ezért a numerikus értékeket hasonlítjuk össze.
+    """
+    return int(getattr(value, "value", value)) == int(
+        getattr(Checked, "value", Checked)
+    )
+
+
+def int_flags(*flags: Any) -> int:
+    """Qt-jelzők egyesítése egész számmá (pl. a ``drawText`` paraméteréhez)."""
+    result = 0
+    for flag in flags:
+        result |= int(getattr(flag, "value", flag))
+    return result
 
 
 # ---------------------------------------------------------------------------

@@ -41,7 +41,7 @@ AFFINE_NULL_MODEL_ID = "local_affine_null_model"
 szabadságfoka van, ezért elfedheti a valódi vetületi eltéréseket; a
 bizonyosság megítélésénél nem ez az összehasonlítási alap."""
 
-PLUGIN_VERSION = "1.1.2"
+PLUGIN_VERSION = "1.1.3"
 
 CATALOG_SCHEMA_VERSION = 2
 """A jelöltkatalógus sémaverziója.  Az 1-es verziójú katalógusok

@@ -16,7 +16,8 @@ Ez a teszt ezért **forráskód-szinten** (``ast``, import nélkül) ellenőrzi:
 3. egyik ilyen hívás sem ad több pozicionális argumentumot a lehetségesnél, és
    nem hagy el kötelező argumentumot;
 4. minden relatív ``from ... import NÉV`` valóban létező nevet vagy testvér-
-   modult hivatkozik.
+   modult hivatkozik;
+5. ha a QGIS elérhető, minden hivatkozott Qt/QGIS-attribútum létezik.
 
 A vizsgálat szándékosan konzervatív: csak azokat a neveket nézi, amelyek a
 csomagban **egyértelműen egyszer** vannak definiálva, így nem ad téves riasztást
@@ -284,6 +285,49 @@ class CallSignatureTest(unittest.TestCase):
                     "{0}:{1} – a(z) {2}(...) hívásból kötelező argumentum "
                     "hiányzik.".format(relative, node.lineno, node.func.id),
                 )
+
+
+class QtEnumTest(unittest.TestCase):
+    """Minden Qt/QGIS-attribútum létezik a futtató verzióban.
+
+    A PyQt6 csak a hatókörös enumokat ismeri (``Qt.TextFormat.RichText``); a
+    régi, hatókör nélküli forma ``AttributeError``-t ad, de csak futásidőben.
+    """
+
+    def test_qt_attributes_exist(self) -> None:
+        try:
+            import qgis.core
+            import qgis.gui
+            from qgis.PyQt import QtCore, QtGui, QtPrintSupport, QtWidgets
+        except ImportError:
+            self.skipTest("QGIS nem érhető el.")
+        names = {"QtCore": QtCore, "QtGui": QtGui, "QtWidgets": QtWidgets}
+        for module in (qgis.core, qgis.gui, QtCore, QtGui, QtWidgets, QtPrintSupport):
+            for name in dir(module):
+                if isinstance(getattr(module, name), type):
+                    names.setdefault(name, getattr(module, name))
+        missing: List[str] = []
+        for path in _python_files():
+            relative = os.path.relpath(path, PACKAGE_ROOT)
+            for node in ast.walk(_parse(path)):
+                chain: List[str] = []
+                target: ast.AST = node
+                while isinstance(target, ast.Attribute):
+                    chain.insert(0, target.attr)
+                    target = target.value
+                if not chain or not isinstance(target, ast.Name):
+                    continue
+                owner = names.get(target.id)
+                for attribute in chain if owner is not None else ():
+                    if not hasattr(owner, attribute):
+                        missing.append("{0}:{1} – {2}.{3}".format(
+                            relative, node.lineno, target.id, ".".join(chain)
+                        ))
+                        break
+                    owner = getattr(owner, attribute)
+                    if not isinstance(owner, (type, type(QtCore))):
+                        break
+        self.assertEqual(missing, [])
 
 
 class RelativeImportTest(unittest.TestCase):

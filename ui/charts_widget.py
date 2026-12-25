@@ -11,7 +11,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 from qgis.PyQt import QtCore, QtGui, QtWidgets
 
-from ..compat import AlignRight, AlignVCenter, qcolor
+from ..compat import AlignRight, AlignVCenter, int_flags, qcolor
 
 PALETTE = [
     (47, 111, 178),
@@ -41,7 +41,7 @@ class BarChartWidget(QtWidgets.QWidget):
         self._highlight = 0
         self.setMinimumHeight(140)
         self.setSizePolicy(
-            QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.MinimumExpanding
+            QtWidgets.QSizePolicy.Policy.Expanding, QtWidgets.QSizePolicy.Policy.MinimumExpanding
         )
 
     def set_data(self, labels: Sequence[str], values: Sequence[float],
@@ -55,7 +55,7 @@ class BarChartWidget(QtWidgets.QWidget):
 
     def paintEvent(self, event: QtGui.QPaintEvent) -> None:  # noqa: N802
         painter = QtGui.QPainter(self)
-        painter.setRenderHint(QtGui.QPainter.Antialiasing, True)
+        painter.setRenderHint(QtGui.QPainter.RenderHint.Antialiasing, True)
         painter.fillRect(self.rect(), qcolor(255, 255, 255))
         painter.setPen(qcolor(31, 41, 51))
         font = painter.font()
@@ -81,7 +81,7 @@ class BarChartWidget(QtWidgets.QWidget):
             painter.setPen(qcolor(31, 41, 51))
             painter.drawText(
                 QtCore.QRect(4, y, left - 10, row),
-                int(AlignRight | AlignVCenter),
+                int_flags(AlignRight, AlignVCenter),
                 label[:42],
             )
             if not math.isfinite(value):
@@ -118,7 +118,7 @@ class HistogramWidget(QtWidgets.QWidget):
 
     def paintEvent(self, event: QtGui.QPaintEvent) -> None:  # noqa: N802
         painter = QtGui.QPainter(self)
-        painter.setRenderHint(QtGui.QPainter.Antialiasing, True)
+        painter.setRenderHint(QtGui.QPainter.RenderHint.Antialiasing, True)
         painter.fillRect(self.rect(), qcolor(255, 255, 255))
         painter.setPen(qcolor(31, 41, 51))
         font = painter.font()
@@ -180,7 +180,7 @@ class ScatterWidget(QtWidgets.QWidget):
 
     def paintEvent(self, event: QtGui.QPaintEvent) -> None:  # noqa: N802
         painter = QtGui.QPainter(self)
-        painter.setRenderHint(QtGui.QPainter.Antialiasing, True)
+        painter.setRenderHint(QtGui.QPainter.RenderHint.Antialiasing, True)
         painter.fillRect(self.rect(), qcolor(255, 255, 255))
         painter.setPen(qcolor(31, 41, 51))
         font = painter.font()
@@ -212,7 +212,7 @@ class ScatterWidget(QtWidgets.QWidget):
             px = left + (right - left) * ((x - xlo) / (xhi - xlo))
             py = bottom - (bottom - top) * ((y - ylo) / (yhi - ylo))
             painter.drawEllipse(QtCore.QPointF(px, py), 2.5, 2.5)
-        painter.setBrush(QtCore.Qt.NoBrush)
+        painter.setBrush(QtCore.Qt.BrushStyle.NoBrush)
         painter.setPen(qcolor(75, 85, 99))
         painter.drawText(left, bottom + 16, self._x_label)
         painter.drawText(4, top - 6, self._y_label)
@@ -244,7 +244,7 @@ class ChartsPanel(QtWidgets.QScrollArea):
             self.fold_chart, self.histogram, self.scatter,
         ):
             frame = QtWidgets.QFrame()
-            frame.setFrameShape(QtWidgets.QFrame.StyledPanel)
+            frame.setFrameShape(QtWidgets.QFrame.Shape.StyledPanel)
             inner = QtWidgets.QVBoxLayout(frame)
             inner.setContentsMargins(2, 2, 2, 2)
             inner.addWidget(widget)

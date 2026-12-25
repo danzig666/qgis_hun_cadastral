@@ -834,7 +834,7 @@ def try_write_pdf(html_path: str, pdf_path: str) -> Tuple[str, List[str]]:
         document = QTextDocument()
         document.setHtml(content)
         printer = QPrinter()
-        printer.setOutputFormat(QPrinter.PdfFormat)
+        printer.setOutputFormat(QPrinter.OutputFormat.PdfFormat)
         printer.setOutputFileName(pdf_path)
         document.print(printer)
         if os.path.isfile(pdf_path) and os.path.getsize(pdf_path) > 0:

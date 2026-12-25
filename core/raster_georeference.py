@@ -99,6 +99,8 @@ def creation_options(
         return ["COMPRESS={0}".format(comp), "BIGTIFF=IF_SAFER", "OVERVIEWS=AUTO"]
     if fmt == "GPKG":
         return ["TILE_FORMAT=PNG"]
+    if fmt == "VRT":
+        return []
     return options
 
 
@@ -319,8 +321,17 @@ def georeference_raster(
         pass
     wkt = srs.ExportToWkt()
 
-    driver_mem = gdal.GetDriverByName("MEM")
-    intermediate = driver_mem.CreateCopy("", source, 0)
+    is_vrt = gdal_driver_name(output_format) == "VRT"
+    os.makedirs(os.path.dirname(os.path.abspath(output_path)) or ".", exist_ok=True)
+    if is_vrt:
+        # A VRT kimenet csak hivatkozik a forrására, ezért a köztes
+        # adathalmaznak is megmaradó állománynak kell lennie.
+        intermediate = gdal.GetDriverByName("VRT").CreateCopy(
+            os.path.splitext(os.path.abspath(output_path))[0] + "_forras.vrt",
+            source, 0,
+        )
+    else:
+        intermediate = gdal.GetDriverByName("MEM").CreateCopy("", source, 0)
     intermediate.SetProjection(wkt)
 
     if warp_mode is WarpMode.PROJECTION_FAITHFUL:
@@ -357,9 +368,15 @@ def georeference_raster(
                 "földmérési pontosság bizonyítására."
             )
 
-    os.makedirs(os.path.dirname(os.path.abspath(output_path)) or ".", exist_ok=True)
+    if is_vrt:
+        intermediate.FlushCache()
     tmp_dir = tempfile.mkdtemp(prefix="hccd_", dir=os.path.dirname(os.path.abspath(output_path)))
     tmp_path = os.path.join(tmp_dir, "out" + output_extension(output_format))
+    if is_vrt:
+        # áthelyezéskor elromlanának a relatív hivatkozások
+        tmp_path = output_path
+        if os.path.isfile(output_path):
+            os.remove(output_path)
 
     warp_options = {
         "format": gdal_driver_name(output_format),
@@ -404,7 +421,8 @@ def georeference_raster(
         result = None
         intermediate = None
         source = None
-        shutil.move(tmp_path, output_path)
+        if tmp_path != output_path:
+            shutil.move(tmp_path, output_path)
     except Exception as exc:
         raise RasterOutputError("A georeferálás meghiúsult: {0}".format(exc)) from exc
     finally:

@@ -27,6 +27,7 @@ from ..compat import (
     ToolTipRole,
     Unchecked,
     UserRole,
+    is_checked,
     qcolor,
 )
 from ..core.crs_catalog import CrsCatalog
@@ -109,12 +110,13 @@ class CandidateTreeModel(QtCore.QAbstractItemModel):
                 for i, candidate in enumerate(items)
             ]
 
-    def set_catalog(self, catalog: CrsCatalog) -> None:
+    def set_catalog(self, catalog: CrsCatalog, keep_enabled: bool = False) -> None:
+        """Új katalógus; ``keep_enabled`` esetén a kijelölések megmaradnak."""
         self.beginResetModel()
         self._catalog = catalog
         self._relevances = {}
         self._area_ok = {}
-        self._rebuild(reset_enabled=True)
+        self._rebuild(reset_enabled=not keep_enabled)
         self.endResetModel()
         self.selectionChanged.emit()
 
@@ -260,7 +262,7 @@ class CandidateTreeModel(QtCore.QAbstractItemModel):
                 return "{0}  ({1})".format(node.category.label_hu, count)
             if role == BackgroundRole:
                 return QtGui.QBrush(qcolor(240, 243, 246))
-            if role == QtCore.Qt.FontRole and index.column() == 0:
+            if role == QtCore.Qt.ItemDataRole.FontRole and index.column() == 0:
                 font = QtGui.QFont()
                 font.setBold(True)
                 return font
@@ -348,7 +350,7 @@ class CandidateTreeModel(QtCore.QAbstractItemModel):
         node = index.internalPointer()
         if node is None:
             return False
-        enabled = int(value) == int(Checked)
+        enabled = is_checked(value)
         if node.is_group:
             for child in self._children.get(id(node), []):
                 candidate = child.candidate
